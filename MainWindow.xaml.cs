@@ -20,5 +20,20 @@ namespace GroupGMosaicCreator
         {
             InitializeComponent();
         }
+
+        private void openButton_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void saveButton_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void submitPicture_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }

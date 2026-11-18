@@ -5,8 +5,25 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GroupGMosaicCreator"
         mc:Ignorable="d"
-        Title="Mosaic Creator by Dauda and Sgubin" Height="450" Width="800">
+        Title="Mosaic Creator by Dauda and Sgubin" Height="400" Width="800">
     <Grid>
+        <Border BorderBrush="Black" BorderThickness="1" Width="320" Height="200" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Margin="48,38,0, 0">
+            <Image x:Name="sourceImage" Stretch="Uniform"/>
+        </Border>
+        <Border BorderBrush="Black" BorderThickness="1" Width="320" Height="200" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Margin="444,38, 0, 0">
+            <Image x:Name="outputImage" Stretch="Uniform"/>
+        </Border>
+        <Button x:Name="openButton" Content="Open" HorizontalAlignment="Left" Margin="172,267,0,0" VerticalAlignment="Top" Click="openButton_Click"/>
+        <Button x:Name="saveButton" Content="Save" HorizontalAlignment="Left" Margin="587,262,0,0" VerticalAlignment="Top" Click="saveButton_Click"/>
+        <ComboBox x:Name="conversionTypeBox" HorizontalAlignment="Center" Margin="0,277,0,0" VerticalAlignment="Top" Width="120"/>
+        <TextBox x:Name="gridSizetxtBox" HorizontalAlignment="Center" Margin="0,304,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="120"/>
+        <Button x:Name="submitPicture" Content="Submit" HorizontalAlignment="Center" Margin="0,327,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.587,-0.133" Click="submitPicture_Click"/>
+        <Label x:Name="pictureSettingslbl" Content="Picture Settings" HorizontalAlignment="Center" Margin="0,243,0,0" VerticalAlignment="Top"/>
+        <Label Content="Type of Mosaic" HorizontalAlignment="Left" Margin="245,275,0,0" VerticalAlignment="Top"/>
+        <Label Content="Grid size (must be a number)" HorizontalAlignment="Left" Margin="172,300,0,0" VerticalAlignment="Top"/>
 
     </Grid>
 </Window>
+
