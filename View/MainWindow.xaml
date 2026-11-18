@@ -1,9 +1,9 @@
-﻿<Window x:Class="GroupGMosaicCreator.MainWindow"
+﻿<Window x:Class="GroupGMosaicCreator.View.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:GroupGMosaicCreator"
+        xmlns:local="clr-namespace:GroupGMosaicCreator.View"
         mc:Ignorable="d"
         Title="Mosaic Creator by Dauda and Sgubin" Height="400" Width="800">
     <Grid>
