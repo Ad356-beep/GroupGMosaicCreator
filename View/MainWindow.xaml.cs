@@ -45,7 +45,10 @@ namespace GroupGMosaicCreator.View
 
         private void submitPicture_Click(object sender, RoutedEventArgs e)
         {
-
+            if (int.TryParse(this.gridSizetxtBox.Text, out int gridSize))
+            {
+                this.controller.GridSize = gridSize;
+            }
         }
 
         private string? selectSourceImageFile()
