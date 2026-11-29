@@ -1,7 +1,8 @@
-﻿using System.Windows;
-using GroupGMosaicCreator.Controller;
+﻿using GroupGMosaicCreator.Controller;
 using GroupGMosaicCreator.Model;
 using Microsoft.Win32;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace GroupGMosaicCreator.View;
 
@@ -11,6 +12,7 @@ namespace GroupGMosaicCreator.View;
 public partial class MainWindow : Window
 {
     private MosaicController controller;
+    private double zoomLevel = 1.0;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="MainWindow" /> class.
@@ -98,4 +100,49 @@ public partial class MainWindow : Window
 
         return null;
     }
+
+    private void zoomInButton_Click(object sender, RoutedEventArgs e)
+    {
+        this.zoomLevel = Math.Min(this.zoomLevel + 0.25, 4.0);
+        this.ApplyZoom();
+    }
+
+    private void zoomOutButton_Click(object sender, RoutedEventArgs e)
+    {
+        this.zoomLevel = Math.Max(this.zoomLevel - 0.25, 0.25);
+        this.ApplyZoom();
+    }
+
+    private void displayModeBox_SelectionChanged(
+        object sender, SelectionChangedEventArgs e)
+    {
+        if (this.sourceScale == null || 
+            this.outputScale == null ||
+            this.zoomInButton == null ||
+            this.zoomOutButton == null)
+        {
+            return;
+        }
+        bool zoomMode = this.displayModeBox.SelectedIndex == 1;
+
+        this.zoomInButton.IsEnabled = zoomMode;
+        this.zoomOutButton.IsEnabled = zoomMode;
+
+        if (!zoomMode)
+        {
+            this.zoomLevel = 1.0;
+        }
+
+        this.ApplyZoom();
+    }
+
+    private void ApplyZoom()
+    {
+        this.sourceScale.ScaleX = this.zoomLevel;
+        this.sourceScale.ScaleY = this.zoomLevel;
+
+        this.outputScale.ScaleX = this.zoomLevel;
+        this.outputScale.ScaleY = this.zoomLevel;
+    }
+
 }
