@@ -1,8 +1,10 @@
-﻿using GroupGMosaicCreator.Controller;
+﻿using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using GroupGMosaicCreator.Controller;
 using GroupGMosaicCreator.Model;
 using Microsoft.Win32;
-using System.Windows;
-using System.Windows.Controls;
 
 namespace GroupGMosaicCreator.View;
 
@@ -13,6 +15,7 @@ public partial class MainWindow : Window
 {
     private MosaicController controller;
     private double zoomLevel = 1.0;
+    private BitmapSource? colorMosaic;
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="MainWindow" /> class.
@@ -29,6 +32,9 @@ public partial class MainWindow : Window
         {
             controller = new MosaicController(imageFile);
             sourceImage.Source = controller.Source.Image;
+            this.colorMosaic = null;
+            this.outputImage.Source = null;
+            this.UpdateSourceGrid();
         }
     }
 
@@ -47,22 +53,26 @@ public partial class MainWindow : Window
 
     private void submitPicture_Click(object sender, RoutedEventArgs e)
     {
-        if (this.controller == null)
+        if (controller == null)
         {
             MessageBox.Show("Please open an image first.");
             return;
         }
 
-        if (!int.TryParse(this.gridSizetxtBox.Text, out int gridSize)
+        if (!int.TryParse(gridSizetxtBox.Text, out var gridSize)
             || gridSize <= 0)
         {
             MessageBox.Show("Please enter a valid grid size greater than zero.");
             return;
         }
 
-        this.controller.GridSize = gridSize;
-        this.controller.GenerateSolidMosaic();
-        this.outputImage.Source = this.controller.Output.Image;
+        controller.GridSize = gridSize;
+        var useTriangles = blockShapeBox.SelectedIndex == 1;
+        this.controller.GenerateSolidMosaic(useTriangles);
+
+        this.colorMosaic = this.controller.Output.Image;
+
+        this.ApplyBlackAndWhite();
     }
 
     private string? selectSourceImageFile()
@@ -103,46 +113,156 @@ public partial class MainWindow : Window
 
     private void zoomInButton_Click(object sender, RoutedEventArgs e)
     {
-        this.zoomLevel = Math.Min(this.zoomLevel + 0.25, 4.0);
-        this.ApplyZoom();
+        zoomLevel = Math.Min(zoomLevel + 0.25, 4.0);
+        ApplyZoom();
     }
 
     private void zoomOutButton_Click(object sender, RoutedEventArgs e)
     {
-        this.zoomLevel = Math.Max(this.zoomLevel - 0.25, 0.25);
-        this.ApplyZoom();
+        zoomLevel = Math.Max(zoomLevel - 0.25, 0.25);
+        ApplyZoom();
     }
 
     private void displayModeBox_SelectionChanged(
         object sender, SelectionChangedEventArgs e)
     {
-        if (this.sourceScale == null || 
-            this.outputScale == null ||
-            this.zoomInButton == null ||
-            this.zoomOutButton == null)
-        {
+        if (sourceScale == null ||
+            outputScale == null ||
+            zoomInButton == null ||
+            zoomOutButton == null)
             return;
-        }
-        bool zoomMode = this.displayModeBox.SelectedIndex == 1;
+        var zoomMode = displayModeBox.SelectedIndex == 1;
 
-        this.zoomInButton.IsEnabled = zoomMode;
-        this.zoomOutButton.IsEnabled = zoomMode;
+        zoomInButton.IsEnabled = zoomMode;
+        zoomOutButton.IsEnabled = zoomMode;
 
-        if (!zoomMode)
-        {
-            this.zoomLevel = 1.0;
-        }
+        if (!zoomMode) zoomLevel = 1.0;
 
-        this.ApplyZoom();
+        ApplyZoom();
     }
 
     private void ApplyZoom()
     {
-        this.sourceScale.ScaleX = this.zoomLevel;
-        this.sourceScale.ScaleY = this.zoomLevel;
+        sourceScale.ScaleX = zoomLevel;
+        sourceScale.ScaleY = zoomLevel;
 
-        this.outputScale.ScaleX = this.zoomLevel;
-        this.outputScale.ScaleY = this.zoomLevel;
+        outputScale.ScaleX = zoomLevel;
+        outputScale.ScaleY = zoomLevel;
     }
 
+    private void UpdateSourceGrid()
+    {
+        if (controller?.Source.Image == null ||
+            sourceImage == null)
+            return;
+
+        var original = controller.Source.Image;
+
+        if (showGridCheckBox?.IsChecked != true ||
+            !int.TryParse(gridSizetxtBox.Text, out var blockSize) ||
+            blockSize <= 0)
+        {
+            sourceImage.Source = original;
+            return;
+        }
+
+        var width = original.PixelWidth;
+        var height = original.PixelHeight;
+        var useTriangles = blockShapeBox.SelectedIndex == 1;
+
+        var visual = new DrawingVisual();
+
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawImage(original, new Rect(0, 0, width, height));
+
+            dc.PushClip(
+                new RectangleGeometry(new Rect(0, 0, width, height)));
+
+            var gridPen = new Pen(Brushes.White, 1);
+
+            // Vertical grid lines
+            for (var x = blockSize; x < width; x += blockSize)
+                dc.DrawLine(
+                    gridPen,
+                    new Point(x, 0),
+                    new Point(x, height));
+
+            // Horizontal grid lines
+            for (var y = blockSize; y < height; y += blockSize)
+                dc.DrawLine(
+                    gridPen,
+                    new Point(0, y),
+                    new Point(width, y));
+
+            // Diagonal lines for triangle mosaics
+            if (useTriangles)
+                for (var y = 0; y < height; y += blockSize)
+                for (var x = 0; x < width; x += blockSize)
+                    dc.DrawLine(
+                        gridPen,
+                        new Point(x, y + blockSize),
+                        new Point(x + blockSize, y));
+
+            dc.Pop();
+        }
+
+        var gridBitmap = new RenderTargetBitmap(
+            width,
+            height,
+            96,
+            96,
+            PixelFormats.Pbgra32);
+
+        gridBitmap.Render(visual);
+        gridBitmap.Freeze();
+
+        sourceImage.Source = gridBitmap;
+    }
+
+
+    private void showGridCheckBox_Changed(
+        object sender, RoutedEventArgs e)
+    {
+        UpdateSourceGrid();
+    }
+
+    private void gridSizetxtBox_TextChanged(
+        object sender, TextChangedEventArgs e)
+    {
+        UpdateSourceGrid();
+    }
+
+    private void blockShapeBox_SelectionChanged(
+        object sender, SelectionChangedEventArgs e)
+    {
+        UpdateSourceGrid();
+    }
+
+    private void ApplyBlackAndWhite()
+    {
+        if (this.colorMosaic == null || this.controller == null)
+        {
+            return;
+        }
+
+        BitmapSource displayedMosaic = this.colorMosaic;
+
+        if (this.blackAndWhiteCheckBox.IsChecked == true)
+        {
+            displayedMosaic = new FormatConvertedBitmap(
+                this.colorMosaic,
+                PixelFormats.Gray8,
+                null,
+                0);
+        }
+
+        this.outputImage.Source = displayedMosaic;
+        this.controller.Output.Image = displayedMosaic;
+    }
+    private void blackAndWhiteCheckBox_Changed(
+        object sender, RoutedEventArgs e)
+    {
+        this.ApplyBlackAndWhite();
+    }
 }

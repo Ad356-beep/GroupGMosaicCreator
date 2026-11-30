@@ -4,8 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Mosaic Creator by Dauda and Sgubin" Height="400" Width="800">
-    <Grid>
+        Title="Mosaic Creator by Dauda and Sgubin" Height="443" Width="876">
+    <Grid Margin="0,0,-84,-80">
 
         <Border BorderBrush="Black" BorderThickness="1"
                 Width="320" Height="200"
@@ -65,7 +65,7 @@
         <ComboBox x:Name="conversionTypeBox" HorizontalAlignment="Center" Margin="0,277,0,0" VerticalAlignment="Top"
                   Width="120" />
         <TextBox x:Name="gridSizetxtBox" HorizontalAlignment="Center" Margin="0,304,0,0" TextWrapping="Wrap"
-                 VerticalAlignment="Top" Width="120" />
+                 VerticalAlignment="Top" Width="120" TextChanged="gridSizetxtBox_TextChanged" />
         <Button x:Name="submitPicture" Content="Submit" HorizontalAlignment="Center" Margin="0,327,0,0"
                 VerticalAlignment="Top" RenderTransformOrigin="0.587,-0.133" Click="submitPicture_Click" />
         <Label x:Name="pictureSettingslbl" Content="Picture Settings" HorizontalAlignment="Center" Margin="0,243,0,0"
@@ -99,5 +99,40 @@
                     Click="zoomInButton_Click"/>
 
         </StackPanel>
+
+        <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="0,390,0,0">
+
+            <Label Content="Block Shape:"
+                   VerticalAlignment="Center"/>
+
+            <ComboBox x:Name="blockShapeBox"
+                      Width="110"
+                      SelectedIndex="0">
+                <ComboBoxItem Content="Square"/>
+                <ComboBoxItem Content="Triangle"/>
+            </ComboBox>
+
+        </StackPanel>
+
+        <CheckBox x:Name="showGridCheckBox"
+                  Content="Show Grid"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Top"
+                  Margin="0,425,0,0"
+                  Checked="showGridCheckBox_Changed"
+                  Unchecked="showGridCheckBox_Changed"/>
+
+        <CheckBox x:Name="blackAndWhiteCheckBox"
+                  Content="Black and White"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Top"
+                  Margin="0,455,0,0"
+                  Checked="blackAndWhiteCheckBox_Changed"
+                  Unchecked="blackAndWhiteCheckBox_Changed"/>
+
+
     </Grid>
 </Window>

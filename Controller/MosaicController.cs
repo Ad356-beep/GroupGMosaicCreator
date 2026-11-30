@@ -29,7 +29,7 @@ public class MosaicController
         }
     }
 
-    public void GenerateSolidMosaic()
+    public void GenerateSolidMosaic(bool useTriangles)
     {
         if (Source?.Image == null) throw new InvalidOperationException("No source image loaded.");
 
@@ -57,48 +57,76 @@ public class MosaicController
             var blockWidth = Math.Min(blockSize, width - x);
             var blockHeight = Math.Min(blockSize, height - y);
 
-            long totalBlue = 0;
-            long totalGreen = 0;
-            long totalRed = 0;
+
+            var totalBlue = new long[2];
+            var totalGreen = new long[2];
+            var totalRed = new long[2];
+            var pixelCounts = new int[2];
 
             for (var pixelY = y; pixelY < y + blockHeight; pixelY++)
             for (var pixelX = x; pixelX < x + blockWidth; pixelX++)
             {
                 var index = pixelY * stride + pixelX * 4;
 
-                totalBlue += sourcePixels[index];
-                totalGreen += sourcePixels[index + 1];
-                totalRed += sourcePixels[index + 2];
+                var localX = pixelX - x;
+                var localY = pixelY - y;
+
+                var triangle = useTriangles &&
+                               localX + localY >= blockSize - 1
+                    ? 1
+                    : 0;
+
+                totalBlue[triangle] += sourcePixels[index];
+                totalGreen[triangle] += sourcePixels[index + 1];
+                totalRed[triangle] += sourcePixels[index + 2];
+                pixelCounts[triangle]++;
             }
 
-            var pixelCount = blockWidth * blockHeight;
+            var averageBlue = new byte[2];
+            var averageGreen = new byte[2];
+            var averageRed = new byte[2];
 
-            var averageBlue = (byte)(totalBlue / pixelCount);
-            var averageGreen = (byte)(totalGreen / pixelCount);
-            var averageRed = (byte)(totalRed / pixelCount);
+            for (var i = 0; i < 2; i++)
+            {
+                if (pixelCounts[i] == 0)
+                    continue;
+
+                averageBlue[i] = (byte)(totalBlue[i] / pixelCounts[i]);
+                averageGreen[i] = (byte)(totalGreen[i] / pixelCounts[i]);
+                averageRed[i] = (byte)(totalRed[i] / pixelCounts[i]);
+            }
 
             for (var pixelY = y; pixelY < y + blockHeight; pixelY++)
             for (var pixelX = x; pixelX < x + blockWidth; pixelX++)
             {
                 var index = pixelY * stride + pixelX * 4;
 
-                outputPixels[index] = averageBlue;
-                outputPixels[index + 1] = averageGreen;
-                outputPixels[index + 2] = averageRed;
+                var localX = pixelX - x;
+                var localY = pixelY - y;
+
+                var triangle = useTriangles &&
+                               localX + localY >= blockSize - 1
+                    ? 1
+                    : 0;
+
+                outputPixels[index] = averageBlue[triangle];
+                outputPixels[index + 1] = averageGreen[triangle];
+                outputPixels[index + 2] = averageRed[triangle];
                 outputPixels[index + 3] = 255;
             }
         }
 
-        var outputBitmap = BitmapSource.Create(
-            width,
-            height,
-            bitmap.DpiX,
-            bitmap.DpiY,
-            bitmap.Format,
-            null,
-            outputPixels,
-            stride);
 
-        Output.Image = outputBitmap;
+        var outputBitmap = BitmapSource.Create(
+                width,
+                height,
+                bitmap.DpiX,
+                bitmap.DpiY,
+                bitmap.Format,
+                null,
+                outputPixels,
+                stride);
+
+            Output.Image = outputBitmap;
+        }
     }
-}
