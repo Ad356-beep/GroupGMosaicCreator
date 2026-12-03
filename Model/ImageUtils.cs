@@ -87,5 +87,28 @@ namespace GroupGMosaicCreator.Model
             using var stream = File.Create(filename);
             encoder.Save(stream);
         }
+
+        public static void GetAverageColor(BitmapSource bitmap, out byte r, out byte g, out byte b)
+        {
+            int width = bitmap.PixelWidth;
+            int height = bitmap.PixelHeight;
+            int stride = width * 4; // Assuming 32 bits per pixel (BGRA)
+            byte[] pixels = new byte[height * stride];
+            bitmap.CopyPixels(pixels, stride, 0);
+            long totalR = 0;
+            long totalG = 0;
+            long totalB = 0;
+            int pixelCount = width * height;
+            for (int i = 0; i < pixels.Length; i += 4)
+            {
+                totalB += pixels[i];     // Blue
+                totalG += pixels[i + 1]; // Green
+                totalR += pixels[i + 2]; // Red
+                // Alpha channel is ignored
+            }
+            r = (byte)(totalR / pixelCount);
+            g = (byte)(totalG / pixelCount);
+            b = (byte)(totalB / pixelCount);
+        }
     }
 }

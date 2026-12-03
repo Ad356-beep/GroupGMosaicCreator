@@ -8,16 +8,19 @@ namespace GroupGMosaicCreator.Controller;
 /// </summary>
 public class MosaicController
 {
-    public MosaicController(string fileName)
+    public MosaicController(String imageFile)
     {
-        Source = new SourceImage(fileName);
+        Source = new SourceImage(imageFile);
         Output = new OutputImage(null);
         GridSize = 0;
+        Pallet = new ImagePallet();
     }
 
     public SourceImage Source { get; set; }
 
     public OutputImage Output { get; set; }
+
+    public ImagePallet Pallet { get; }
 
     public int GridSize
     {

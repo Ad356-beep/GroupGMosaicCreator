@@ -4,8 +4,12 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Mosaic Creator by Dauda and Sgubin" Height="443" Width="876">
-    <Grid Margin="0,0,-84,-80">
+        Title="Mosaic Creator by Dauda and Sgubin" Height="546" Width="995">
+    <Grid Margin="0,0,0,-6">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="7*"/>
+            <ColumnDefinition Width="3*"/>
+        </Grid.ColumnDefinitions>
 
         <Border BorderBrush="Black" BorderThickness="1"
                 Width="320" Height="200"
@@ -37,7 +41,7 @@
                 Width="320" Height="200"
                 HorizontalAlignment="Left"
                 VerticalAlignment="Top"
-                Margin="444,38,0,0">
+                Margin="444,38,0,0" Grid.ColumnSpan="2">
 
             <ScrollViewer x:Name="outputScrollViewer"
                           HorizontalScrollBarVisibility="Auto"
@@ -62,22 +66,22 @@
                 VerticalAlignment="Top" Click="openButton_Click" />
         <Button x:Name="saveButton" Content="Save" HorizontalAlignment="Left" Margin="587,262,0,0"
                 VerticalAlignment="Top" Click="saveButton_Click" />
-        <ComboBox x:Name="conversionTypeBox" HorizontalAlignment="Center" Margin="0,277,0,0" VerticalAlignment="Top"
+        <ComboBox x:Name="conversionTypeBox" HorizontalAlignment="Left" Margin="420,277,0,0" VerticalAlignment="Top"
                   Width="120" />
-        <TextBox x:Name="gridSizetxtBox" HorizontalAlignment="Center" Margin="0,304,0,0" TextWrapping="Wrap"
+        <TextBox x:Name="gridSizetxtBox" HorizontalAlignment="Left" Margin="420,304,0,0" TextWrapping="Wrap"
                  VerticalAlignment="Top" Width="120" TextChanged="gridSizetxtBox_TextChanged" />
-        <Button x:Name="submitPicture" Content="Submit" HorizontalAlignment="Center" Margin="0,327,0,0"
+        <Button x:Name="submitPicture" Content="Submit" HorizontalAlignment="Left" Margin="459,327,0,0"
                 VerticalAlignment="Top" RenderTransformOrigin="0.587,-0.133" Click="submitPicture_Click" />
-        <Label x:Name="pictureSettingslbl" Content="Picture Settings" HorizontalAlignment="Center" Margin="0,243,0,0"
+        <Label x:Name="pictureSettingslbl" Content="Picture Settings" HorizontalAlignment="Left" Margin="434,243,0,0"
                VerticalAlignment="Top" />
         <Label Content="Type of Mosaic" HorizontalAlignment="Left" Margin="245,275,0,0" VerticalAlignment="Top" />
         <Label Content="Grid size (must be a number)" HorizontalAlignment="Left" Margin="172,300,0,0"
                VerticalAlignment="Top" />
 
         <StackPanel Orientation="Horizontal"
-                    HorizontalAlignment="Center"
+                    HorizontalAlignment="Left"
                     VerticalAlignment="Top"
-                    Margin="0,355,0,0">
+                    Margin="318,355,0,0">
 
             <ComboBox x:Name="displayModeBox"
                       Width="110"
@@ -101,9 +105,9 @@
         </StackPanel>
 
         <StackPanel Orientation="Horizontal"
-                    HorizontalAlignment="Center"
+                    HorizontalAlignment="Left"
                     VerticalAlignment="Top"
-                    Margin="0,390,0,0">
+                    Margin="387,390,0,0">
 
             <Label Content="Block Shape:"
                    VerticalAlignment="Center"/>
@@ -119,19 +123,20 @@
 
         <CheckBox x:Name="showGridCheckBox"
                   Content="Show Grid"
-                  HorizontalAlignment="Center"
+                  HorizontalAlignment="Left"
                   VerticalAlignment="Top"
-                  Margin="0,425,0,0"
+                  Margin="443,425,0,0"
                   Checked="showGridCheckBox_Changed"
                   Unchecked="showGridCheckBox_Changed"/>
 
         <CheckBox x:Name="blackAndWhiteCheckBox"
                   Content="Black and White"
-                  HorizontalAlignment="Center"
+                  HorizontalAlignment="Left"
                   VerticalAlignment="Top"
-                  Margin="0,455,0,0"
+                  Margin="427,455,0,0"
                   Checked="blackAndWhiteCheckBox_Changed"
                   Unchecked="blackAndWhiteCheckBox_Changed"/>
+        <Button x:Name="UploadImagePallet" Content="Upload Image Pallet" HorizontalAlignment="Left" Margin="112,267,0,0" VerticalAlignment="Top" Grid.Column="1" Click="UploadImagePallet_Click"/>
 
 
     </Grid>

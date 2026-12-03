@@ -23,6 +23,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        
+
     }
 
     private void openButton_Click(object sender, RoutedEventArgs e)
@@ -30,8 +32,8 @@ public partial class MainWindow : Window
         var imageFile = selectSourceImageFile();
         if (imageFile != null)
         {
-            controller = new MosaicController(imageFile);
-            sourceImage.Source = controller.Source.Image;
+            this.controller = new MosaicController(imageFile);
+            this.sourceImage.Source = controller.Source.Image;
             this.colorMosaic = null;
             this.outputImage.Source = null;
             this.UpdateSourceGrid();
@@ -217,7 +219,7 @@ public partial class MainWindow : Window
         gridBitmap.Render(visual);
         gridBitmap.Freeze();
 
-        sourceImage.Source = gridBitmap;
+        this.sourceImage.Source = gridBitmap;
     }
 
 
@@ -264,5 +266,19 @@ public partial class MainWindow : Window
         object sender, RoutedEventArgs e)
     {
         this.ApplyBlackAndWhite();
+    }
+
+    private void UploadImagePallet_Click(object sender, RoutedEventArgs e)
+    {
+        var folderDialog = new OpenFolderDialog
+        {
+            Title = "Select Image Folder"
+        };
+
+        if (folderDialog.ShowDialog() == true && this.controller != null)
+        {
+            this.controller.Pallet.LoadImagesFromFolder(folderDialog.FolderName);
+            MessageBox.Show($"Successfully loaded {this.controller.Pallet.Count()} images.");
+        }
     }
 }
