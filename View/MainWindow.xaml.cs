@@ -13,9 +13,9 @@ namespace GroupGMosaicCreator.View;
 /// </summary>
 public partial class MainWindow : Window
 {
-    private MosaicController controller;
     private double zoomLevel = 1.0;
     private BitmapSource? colorMosaic;
+    private readonly MosaicController controller = new MosaicController();
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="MainWindow" /> class.
@@ -32,7 +32,7 @@ public partial class MainWindow : Window
         var imageFile = selectSourceImageFile();
         if (imageFile != null)
         {
-            this.controller = new MosaicController(imageFile);
+            this.controller.LoadSourceImage(imageFile);
             this.sourceImage.Source = controller.Source.Image;
             this.colorMosaic = null;
             this.outputImage.Source = null;
@@ -161,7 +161,7 @@ public partial class MainWindow : Window
 
     private void UpdateSourceGrid()
     {
-        if (controller?.Source.Image == null ||
+        if (controller.Source?.Image == null ||
             sourceImage == null)
             return;
 
@@ -292,5 +292,20 @@ public partial class MainWindow : Window
     private void conversionTypeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
 
+    }
+
+    private void viewPalletButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (this.controller == null)
+        {
+            MessageBox.Show("Please open an image first.");
+            return;
+        }
+        var viewer = new ImagePalletWindow(this.controller.Pallet.Pallet)
+        {
+            
+            Owner = this
+        };
+        viewer.ShowDialog();
     }
 }

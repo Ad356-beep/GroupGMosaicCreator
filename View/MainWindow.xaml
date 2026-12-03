@@ -141,6 +141,7 @@
                   Checked="blackAndWhiteCheckBox_Changed"
                   Unchecked="blackAndWhiteCheckBox_Changed"/>
         <Button x:Name="UploadImagePallet" Content="Upload Image Pallet" HorizontalAlignment="Left" Margin="112,267,0,0" VerticalAlignment="Top" Grid.Column="1" Click="UploadImagePallet_Click"/>
+        <Button x:Name="viewPalletButton" Grid.Column="1" Content="View Pallet" HorizontalAlignment="Left" Margin="150,313,0,0" VerticalAlignment="Top" Click="viewPalletButton_Click"/>
 
 
     </Grid>

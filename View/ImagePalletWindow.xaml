@@ -1,0 +1,30 @@
+﻿<Window x:Class="GroupGMosaicCreator.View.ImagePalletWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:GroupGMosaicCreator.View"
+        mc:Ignorable="d"
+        Title="ImagePalletWindow" Height="450" Width="800">
+
+    <ListView x:Name="ImageListView"
+              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+              Margin="10">
+
+        <ListView.ItemsPanel>
+            <ItemsPanelTemplate>
+                <WrapPanel IsItemsHost="True" />
+            </ItemsPanelTemplate>
+        </ListView.ItemsPanel>
+
+        <ListView.ItemTemplate>
+            <DataTemplate>
+                <Border BorderBrush="#CCCCCC" BorderThickness="1" Margin="5" Padding="2">
+                    <Image Source="{Binding}" Width="100" Height="100" Stretch="UniformToFill" />
+                </Border>
+            </DataTemplate>
+        </ListView.ItemTemplate>
+
+    </ListView>
+</Window>
+

@@ -11,15 +11,20 @@ namespace GroupGMosaicCreator.Controller;
 /// </summary>
 public class MosaicController
 {
-    public MosaicController(string imageFile)
+    public MosaicController()
     {
-        Source = new SourceImage(imageFile);
         Output = new OutputImage(null);
-        GridSize = 0;
         Pallet = new ImagePallet();
     }
 
-    public SourceImage Source { get; set; }
+    public void LoadSourceImage(string imageFile)
+    {
+        var currentGridSize = GridSize;
+        Source = new SourceImage(imageFile);
+        GridSize = currentGridSize;
+    }
+
+    public SourceImage? Source { get; set; }
 
     public OutputImage Output { get; set; }
 
@@ -27,7 +32,7 @@ public class MosaicController
 
     public int GridSize
     {
-        get => Source.GridSize;
+        get => Source?.GridSize ?? Output.GridSize;
         set
         {
             Source.GridSize = value;

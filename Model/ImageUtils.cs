@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Text;
 using System.Windows.Media;
@@ -64,6 +65,11 @@ namespace GroupGMosaicCreator.Model
 
             return new WriteableBitmap(source);
         }
+
+
+       
+
+
         /// <summary>
         /// Saves a bitmap image to a file using an encoder selected from the file extension.
         /// </summary>
