@@ -281,4 +281,9 @@ public partial class MainWindow : Window
             MessageBox.Show($"Successfully loaded {this.controller.Pallet.Count()} images.");
         }
     }
+
+    private void conversionTypeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+
+    }
 }

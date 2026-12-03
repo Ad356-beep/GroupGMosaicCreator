@@ -132,4 +132,15 @@ public class MosaicController
 
             Output.Image = outputBitmap;
         }
+
+    /// <summary>
+    /// Generates the image mosaic from the source image using the image pallet.
+    /// </summary>
+    public void GenerateImageMosaic()
+    {
+        if(this.Pallet.Count() == 0)
+        {
+            return;
+        }
+    }
     }

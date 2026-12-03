@@ -67,7 +67,11 @@
         <Button x:Name="saveButton" Content="Save" HorizontalAlignment="Left" Margin="587,262,0,0"
                 VerticalAlignment="Top" Click="saveButton_Click" />
         <ComboBox x:Name="conversionTypeBox" HorizontalAlignment="Left" Margin="420,277,0,0" VerticalAlignment="Top"
-                  Width="120" />
+                  Width="120" SelectionChanged="conversionTypeBox_SelectionChanged" 
+                  >
+            <ComboBoxItem Content="Solid Block"/>
+            <ComboBoxItem Content="Image mosaic"/>
+        </ComboBox>
         <TextBox x:Name="gridSizetxtBox" HorizontalAlignment="Left" Margin="420,304,0,0" TextWrapping="Wrap"
                  VerticalAlignment="Top" Width="120" TextChanged="gridSizetxtBox_TextChanged" />
         <Button x:Name="submitPicture" Content="Submit" HorizontalAlignment="Left" Margin="459,327,0,0"
