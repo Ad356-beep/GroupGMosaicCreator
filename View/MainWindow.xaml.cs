@@ -70,7 +70,14 @@ public partial class MainWindow : Window
 
         controller.GridSize = gridSize;
         var useTriangles = blockShapeBox.SelectedIndex == 1;
-        this.controller.GenerateSolidMosaic(useTriangles);
+        if(this.conversionTypeBox.SelectedIndex == 0)
+        {
+            this.controller.GenerateSolidMosaic(useTriangles);
+        }
+        else if (this.conversionTypeBox.SelectedIndex == 1)
+        {
+            this.controller.GenerateImageMosaic();
+        }
 
         this.colorMosaic = this.controller.Output.Image;
 

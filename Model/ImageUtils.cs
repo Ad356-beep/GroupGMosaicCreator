@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Text;
 using System.Windows.Media;
@@ -47,17 +48,22 @@ namespace GroupGMosaicCreator.Model
         /// <exception cref="ArgumentNullException">Thrown when the source is null.</exception>
         public static WriteableBitmap ToWriteableBitmap(BitmapSource source)
         {
-            ArgumentNullException.ThrowIfNull(source);
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
 
-            // Normalize to 32-bit BGRA so every pixel is 4 bytes: B, G, R, A
+            // Force conversion to 32-bit BGRA so stride is always PixelWidth * 4
             if (source.Format != PixelFormats.Bgra32)
             {
-                source = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+                var converted = new FormatConvertedBitmap();
+                converted.BeginInit();
+                converted.Source = source;
+                converted.DestinationFormat = PixelFormats.Bgra32;
+                converted.EndInit();
+                source = converted;
             }
 
             return new WriteableBitmap(source);
         }
-
         /// <summary>
         /// Saves a bitmap image to a file using an encoder selected from the file extension.
         /// </summary>
@@ -90,25 +96,30 @@ namespace GroupGMosaicCreator.Model
 
         public static void GetAverageColor(BitmapSource bitmap, out byte r, out byte g, out byte b)
         {
-            int width = bitmap.PixelWidth;
-            int height = bitmap.PixelHeight;
-            int stride = width * 4; // Assuming 32 bits per pixel (BGRA)
+            var normalizedBitmap = ImageUtils.ToWriteableBitmap(bitmap);
+
+            int width = normalizedBitmap.PixelWidth;
+            int height = normalizedBitmap.PixelHeight;
+            int stride = width * 4;
             byte[] pixels = new byte[height * stride];
-            bitmap.CopyPixels(pixels, stride, 0);
+            normalizedBitmap.CopyPixels(pixels, stride, 0);
+
             long totalR = 0;
             long totalG = 0;
             long totalB = 0;
             int pixelCount = width * height;
+
             for (int i = 0; i < pixels.Length; i += 4)
             {
                 totalB += pixels[i];     // Blue
                 totalG += pixels[i + 1]; // Green
                 totalR += pixels[i + 2]; // Red
-                // Alpha channel is ignored
             }
+
             r = (byte)(totalR / pixelCount);
             g = (byte)(totalG / pixelCount);
             b = (byte)(totalB / pixelCount);
         }
+
     }
 }
