@@ -141,7 +141,9 @@
                   Checked="blackAndWhiteCheckBox_Changed"
                   Unchecked="blackAndWhiteCheckBox_Changed"/>
         <Button x:Name="UploadImagePallet" Content="Upload Image Pallet" HorizontalAlignment="Left" Margin="112,267,0,0" VerticalAlignment="Top" Grid.Column="1" Click="UploadImagePallet_Click"/>
-        <Button x:Name="viewPalletButton" Grid.Column="1" Content="View Pallet" HorizontalAlignment="Left" Margin="150,313,0,0" VerticalAlignment="Top" Click="viewPalletButton_Click"/>
+        <Button x:Name="viewPalletButton" Grid.Column="1" Content="View Pallet" HorizontalAlignment="Left" Margin="136,307,0,0" VerticalAlignment="Top" Click="viewPalletButton_Click"/>
+        <Button x:Name="UploadSingleImage" Grid.Column="1" Content="Upload One To Pallet" HorizontalAlignment="Left" Margin="112,236,0,0" VerticalAlignment="Top" Click="UploadSingleImage_Click"/>
+        <Button x:Name="clearPalletButton" Grid.Column="1" Content="Clear pallet" HorizontalAlignment="Left" Margin="134,351,0,0" VerticalAlignment="Top" Click="clearPalletButton_Click"/>
 
 
     </Grid>

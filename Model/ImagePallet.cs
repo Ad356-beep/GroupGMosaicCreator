@@ -68,6 +68,15 @@ namespace GroupGMosaicCreator.Model
         }
 
         /// <summary>
+        /// Removes the image.
+        /// </summary>
+        /// <param name="image">The image.</param>
+        public void RemoveImage(BitmapImage image)
+        {
+            this.Pallet.Remove(image);
+        }
+
+        /// <summary>
         /// Gets the image closest in color to the specified color.
         /// </summary>
         /// <param name="otherR">The red component of the other color.</param>

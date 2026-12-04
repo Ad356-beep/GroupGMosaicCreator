@@ -301,11 +301,33 @@ public partial class MainWindow : Window
             MessageBox.Show("Please open an image first.");
             return;
         }
-        var viewer = new ImagePalletWindow(this.controller.Pallet.Pallet)
+        var viewer = new ImagePalletWindow(this.controller.Pallet.Pallet, 
+            img => this.controller.Pallet.Pallet.Remove(img))
         {
             
             Owner = this
         };
         viewer.ShowDialog();
+    }
+
+    private void UploadSingleImage_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Select a Tile Image",
+            Multiselect = false,
+            Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            BitmapImage newTile = ImageUtils.LoadImage(dialog.FileName);
+            this.controller.Pallet.Pallet.Add(newTile);
+        }
+    }
+
+    private void clearPalletButton_Click(object sender, RoutedEventArgs e)
+    {
+        this.controller.Pallet.Pallet.Clear();
     }
 }
