@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
+﻿using System.IO;
 using System.Windows.Media.Imaging;
 
 namespace GroupGMosaicCreator.Model
@@ -21,13 +18,29 @@ namespace GroupGMosaicCreator.Model
 
         private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".bmp", ".png" };
 
+        private readonly HashSet<BitmapImage> deselectedImages = new();
+
+        public bool IsSelected(BitmapImage image) => !this.deselectedImages.Contains(image);
+
+        public void SetSelected(BitmapImage image, bool isSelected)
+        {
+            if (isSelected)
+            {
+                this.deselectedImages.Remove(image);
+            }
+            else
+            {
+                this.deselectedImages.Add(image);
+            }
+        }
+
         /// <summary>
         /// Gets the size.
         /// </summary>
         /// <value>
         /// The size.
         /// </value>
-        public int size { get; }
+        public int Size { get; }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ImagePallet"/> class.
@@ -35,7 +48,7 @@ namespace GroupGMosaicCreator.Model
         public ImagePallet()
         {
             this.Pallet = new List<BitmapImage>();
-            this.size = 50;
+            this.Size = 50;
         }
         
         public int Count()
@@ -77,7 +90,7 @@ namespace GroupGMosaicCreator.Model
         }
 
         /// <summary>
-        /// Gets the image closest in color to the specified color.
+        /// Gets the image closest in color to the specified color if the image is selected.
         /// </summary>
         /// <param name="otherR">The red component of the other color.</param>
         /// <param name="otherG">The green component of the other color.</param>
@@ -96,7 +109,7 @@ namespace GroupGMosaicCreator.Model
             {
                 ImageUtils.GetAverageColor(image, out thisR, out thisG, out thisB);
 
-                if(thisR < otherR && thisG < otherG && thisB < otherB)
+                if(thisR < otherR && thisG < otherG && thisB < otherB && !this.deselectedImages.Contains(image))
                 {
                     closestImage = image;
                 }

@@ -5,42 +5,78 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GroupGMosaicCreator.View"
         mc:Ignorable="d"
-        Title="ImagePalletWindow" Height="450" Width="800">
+        Title="Manage Image Palette" Height="480" Width="680"
+        WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="10">
 
-    <ListView x:Name="ImageListView"
-              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-              Margin="10">
+        
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Select All" Click="SelectAll_Click" Padding="10,4" Margin="0,0,6,0"/>
+            <Button Content="Deselect All" Click="DeselectAll_Click" Padding="10,4"/>
+        </StackPanel>
 
-        <ListView.ItemsPanel>
-            <ItemsPanelTemplate>
-                <WrapPanel IsItemsHost="True" />
-            </ItemsPanelTemplate>
-        </ListView.ItemsPanel>
+        
+        <ListView x:Name="ImageListView"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
 
-        <ListView.ItemTemplate>
-            <DataTemplate>
-                <Border BorderBrush="#CCCCCC" BorderThickness="1" Margin="5" Padding="2">
-                    <Grid Width="100" Height="100">
-                        <Image Source="{Binding}" Stretch="UniformToFill" />
-                        <Button Content="✕"
-                                Tag="{Binding}"
-                                Click="RemoveImage_Click"
-                                Width="20" Height="20"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                Margin="3"
-                                Padding="0"
-                                FontSize="11"
-                                FontWeight="Bold"
-                                Foreground="White"
-                                Background="#CC3333"
-                                BorderThickness="0"
-                                Cursor="Hand"
-                                ToolTip="Remove image from palette"/>
-                    </Grid>
-                </Border>
-            </DataTemplate>
-        </ListView.ItemTemplate>
-    </ListView>
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel IsItemsHost="True" />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
+
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="#CCCCCC" BorderThickness="1" Margin="5" Padding="2">
+                        <Grid Width="100" Height="100">
+                           
+                            <Image Source="{Binding Image}" Stretch="UniformToFill">
+                                <Image.Style>
+                                    <Style TargetType="Image">
+                                        <Setter Property="Opacity" Value="1.0"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="False">
+                                                <Setter Property="Opacity" Value="0.35"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Image.Style>
+                            </Image>
+
+                            
+                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Top"
+                                      Margin="4"
+                                      Background="White"
+                                      ToolTip="Include in mosaic">
+                                <CheckBox.LayoutTransform>
+                                    <ScaleTransform ScaleX="1.2" ScaleY="1.2"/>
+                                </CheckBox.LayoutTransform>
+                            </CheckBox>
+
+                            
+                            <Button Content="✕"
+                                    Tag="{Binding}"
+                                    Click="RemoveImage_Click"
+                                    Width="20" Height="20"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Margin="3"
+                                    Padding="0"
+                                    FontSize="11"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    Background="#CC3333"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    ToolTip="Remove image from palette"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+    </DockPanel>
 </Window>
 

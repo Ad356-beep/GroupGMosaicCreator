@@ -296,15 +296,13 @@ public partial class MainWindow : Window
 
     private void viewPalletButton_Click(object sender, RoutedEventArgs e)
     {
-        if (this.controller == null)
+        
+        var viewer = new ImagePalletWindow(
+            this.controller.Pallet.Pallet,
+            onRemoveImage: img => this.controller.Pallet.RemoveImage(img),
+            isImageSelected: img => this.controller.Pallet.IsSelected(img),
+            onSelectionChanged: (img, isSelected) => this.controller.Pallet.SetSelected(img, isSelected))
         {
-            MessageBox.Show("Please open an image first.");
-            return;
-        }
-        var viewer = new ImagePalletWindow(this.controller.Pallet.Pallet, 
-            img => this.controller.Pallet.Pallet.Remove(img))
-        {
-            
             Owner = this
         };
         viewer.ShowDialog();
