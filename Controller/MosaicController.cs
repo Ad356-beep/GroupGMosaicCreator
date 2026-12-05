@@ -88,28 +88,36 @@ public class MosaicController
     /// <summary>
     ///     Generates the image mosaic from the source image using the image pallet.
     /// </summary>
-    public void GenerateImageMosaic()
+    public void GenerateImageMosaic(bool useOncePerCycle = false, bool preventAdjacentDuplicates = false)
     {
         ValidateGenerationState();
 
         if (Pallet == null || Pallet.Count() == 0)
             return;
 
+        Pallet.ResetUsage();
+
         GetSourcePixelData(out var width, out var height, out var stride, out var sourcePixels);
         var blockSize = GridSize;
 
-        // Cache frozen ImageBrushes so WPF shares one texture per tile across all grid cells
-        var brushCache = new Dictionary<BitmapImage, ImageBrush>();
+        int cols = (int)Math.Ceiling((double)width / blockSize);
+        int rows = (int)Math.Ceiling((double)height / blockSize);
+        var placedTiles = new PaletteTileItem?[cols, rows];
+
+        var brushCache = new Dictionary<PaletteTileItem, ImageBrush>();
         var drawingVisual = new DrawingVisual();
 
         using (var context = drawingVisual.RenderOpen())
         {
-            for (var y = 0; y < height; y += blockSize)
+            for (int row = 0; row < rows; row++)
             {
-                for (var x = 0; x < width; x += blockSize)
+                int y = row * blockSize;
+                int blockHeight = Math.Min(blockSize, height - y);
+
+                for (int col = 0; col < cols; col++)
                 {
-                    var blockWidth = Math.Min(blockSize, width - x);
-                    var blockHeight = Math.Min(blockSize, height - y);
+                    int x = col * blockSize;
+                    int blockWidth = Math.Min(blockSize, width - x);
 
                     var (avgColors, hasPixels) = CalculateBlockAverageColors(
                         sourcePixels, stride, x, y, blockWidth, blockHeight, useTriangles: false);
@@ -117,13 +125,29 @@ public class MosaicController
                     if (!hasPixels[0])
                         continue;
 
-                    var avgColor = avgColors[0];
-                    BitmapImage bestTile = Pallet.MatchClosestImage(avgColor.R, avgColor.G, avgColor.B);
+                    List<PaletteTileItem>? neighbors = null;
+                    if (preventAdjacentDuplicates)
+                    {
+                        neighbors = new List<PaletteTileItem>();
+                        if (col > 0 && placedTiles[col - 1, row] != null)
+                            neighbors.Add(placedTiles[col - 1, row]!); // Left neighbor
+                        if (row > 0 && placedTiles[col, row - 1] != null)
+                            neighbors.Add(placedTiles[col, row - 1]!); // Top neighbor
+                    }
 
-                    // Create and freeze the ImageBrush once per unique tile
+                    var avgColor = avgColors[0];
+                    PaletteTileItem bestTile = Pallet.MatchClosestImage(
+                        avgColor.R,
+                        avgColor.G,
+                        avgColor.B,
+                        useOncePerCycle,
+                        neighbors);
+
+                    placedTiles[col, row] = bestTile;
+
                     if (!brushCache.TryGetValue(bestTile, out var tileBrush))
                     {
-                        tileBrush = new ImageBrush(bestTile);
+                        tileBrush = new ImageBrush(bestTile.Image);
                         tileBrush.Freeze();
                         brushCache[bestTile] = tileBrush;
                     }
@@ -140,7 +164,7 @@ public class MosaicController
 
         Output.Image = renderTarget;
     }
-    
+
 
     private void ValidateGenerationState()
     {

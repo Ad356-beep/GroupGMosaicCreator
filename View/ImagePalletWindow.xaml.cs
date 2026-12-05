@@ -1,50 +1,23 @@
-﻿using System.Collections;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
-
-using System.Windows.Media.Imaging;
-
 using GroupGMosaicCreator.Model;
 
 namespace GroupGMosaicCreator.View
 {
-    /// <summary>
-    /// Interaction logic for ImagePalletWindow.xaml
-    /// </summary>
     public partial class ImagePalletWindow
     {
         private readonly ObservableCollection<PaletteTileItem> displayItems;
-        private readonly Action<BitmapImage>? onRemoveImage;
-        private readonly Action<BitmapImage, bool>? onSelectionChanged;
+        private readonly Action<PaletteTileItem>? onRemoveImage;
 
         public ImagePalletWindow(
-            IEnumerable? bitmaps,
-            Action<BitmapImage>? onRemoveImage = null,
-            Func<BitmapImage, bool>? isImageSelected = null,
-            Action<BitmapImage, bool>? onSelectionChanged = null)
+            IEnumerable<PaletteTileItem> tiles,
+            Action<PaletteTileItem>? onRemoveImage = null)
         {
             this.InitializeComponent();
             this.onRemoveImage = onRemoveImage;
-            this.onSelectionChanged = onSelectionChanged;
 
-            var items = (bitmaps?.OfType<BitmapImage>() ?? Enumerable.Empty<BitmapImage>())
-                .Select(img =>
-                {
-                    
-                    bool selected = isImageSelected?.Invoke(img) ?? true;
-                    var item = new PaletteTileItem(img, selected);
-                    item.PropertyChanged += (_, e) =>
-                    {
-                        if (e.PropertyName == nameof(PaletteTileItem.IsSelected))
-                        {
-                            this.onSelectionChanged?.Invoke(item.Image, item.IsSelected);
-                        }
-                    };
-                    return item;
-                });
-
-            this.displayItems = new ObservableCollection<PaletteTileItem>(items);
+            this.displayItems = new ObservableCollection<PaletteTileItem>(tiles);
             this.ImageListView.ItemsSource = this.displayItems;
         }
 
@@ -52,7 +25,7 @@ namespace GroupGMosaicCreator.View
         {
             if (sender is Button { Tag: PaletteTileItem itemToRemove })
             {
-                this.onRemoveImage?.Invoke(itemToRemove.Image);
+                this.onRemoveImage?.Invoke(itemToRemove);
                 this.displayItems.Remove(itemToRemove);
             }
         }

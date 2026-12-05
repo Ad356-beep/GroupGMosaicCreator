@@ -3,58 +3,21 @@ using System.Windows.Media.Imaging;
 
 namespace GroupGMosaicCreator.Model
 {
-    /// <summary>
-    /// Contains the image pallet for the mosaic.
-    /// </summary>
     public class ImagePallet
     {
-        /// <summary>
-        /// Gets or sets the image pallet.
-        /// </summary>
-        /// <value>
-        /// The image pallet.
-        /// </value>
-        public IList<BitmapImage> Pallet { get; set; }
+        public IList<PaletteTileItem> Pallet { get; set; }
 
         private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".bmp", ".png" };
 
-        private readonly HashSet<BitmapImage> deselectedImages = new();
-
-        public bool IsSelected(BitmapImage image) => !this.deselectedImages.Contains(image);
-
-        public void SetSelected(BitmapImage image, bool isSelected)
-        {
-            if (isSelected)
-            {
-                this.deselectedImages.Remove(image);
-            }
-            else
-            {
-                this.deselectedImages.Add(image);
-            }
-        }
-
-        /// <summary>
-        /// Gets the size.
-        /// </summary>
-        /// <value>
-        /// The size.
-        /// </value>
         public int Size { get; }
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ImagePallet"/> class.
-        /// </summary>
         public ImagePallet()
         {
-            this.Pallet = new List<BitmapImage>();
+            this.Pallet = new List<PaletteTileItem>();
             this.Size = 50;
         }
-        
-        public int Count()
-        {
-            return this.Pallet.Count;
-        }
+
+        public int Count() => this.Pallet.Count;
 
         public void LoadImagesFromFolder(string folderPath)
         {
@@ -68,53 +31,113 @@ namespace GroupGMosaicCreator.Model
 
             foreach (var file in imageFiles)
             {
-                var bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.UriSource = new Uri(file);
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.EndInit();
-                bitmap.Freeze(); 
+                BitmapImage bitmap = ImageUtils.LoadImage(file);
+                this.Pallet.Add(new PaletteTileItem(bitmap));
+            }
+        }
 
-                this.Pallet.Add(bitmap);
+        public void AddImageFromFile(string filePath)
+        {
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.UriSource = new Uri(filePath);
+            bitmap.CacheOption = BitmapCacheOption.OnLoad;
+            bitmap.EndInit();
+            bitmap.Freeze();
+
+            this.Pallet.Add(new PaletteTileItem(bitmap));
+        }
+
+        public void RemoveImage(PaletteTileItem tile)
+        {
+            this.Pallet.Remove(tile);
+        }
+
+        public void Clear()
+        {
+            this.Pallet.Clear();
+        }
+
+        public void ResetUsage()
+        {
+            foreach (var tile in this.Pallet)
+            {
+                tile.IsUsedInCurrentCycle = false;
+            }
+        }
+
+        /// <summary>
+        /// Gets the selected tile closest in color, respecting round-robin usage and adjacent exclusions.
+        /// </summary>
+        public PaletteTileItem MatchClosestImage(
+            byte otherR,
+            byte otherG,
+            byte otherB,
+            bool useOncePerCycle = false,
+            IEnumerable<PaletteTileItem>? excludedNeighbors = null)
+        {
+            var selectedTiles = this.Pallet.Where(t => t.IsSelected).ToList();
+
+            if (selectedTiles.Count == 0)
+            {
+                throw new InvalidOperationException("No selected images available in the pallet.");
             }
 
-        }
+            var excludedSet = excludedNeighbors != null
+                ? new HashSet<PaletteTileItem>(excludedNeighbors)
+                : new HashSet<PaletteTileItem>();
 
-        /// <summary>
-        /// Removes the image.
-        /// </summary>
-        /// <param name="image">The image.</param>
-        public void RemoveImage(BitmapImage image)
-        {
-            this.Pallet.Remove(image);
-        }
+            
+            var candidates = selectedTiles.Where(t => !excludedSet.Contains(t)).ToList();
 
-        /// <summary>
-        /// Gets the image closest in color to the specified color if the image is selected.
-        /// </summary>
-        /// <param name="otherR">The red component of the other color.</param>
-        /// <param name="otherG">The green component of the other color.</param>
-        /// <param name="otherB">The blue component of the other color.</param>
-        /// <returns>The image closest in color.</returns>
-        public BitmapImage MatchClosestImage(byte otherR, byte otherG, byte otherB)
-        {
-            byte thisR;
-            byte thisG;
-            byte thisB;
-
-
-            BitmapImage closestImage = this.Pallet[0];
-
-            foreach (var image in this.Pallet)
+            
+            if (candidates.Count == 0)
             {
-                ImageUtils.GetAverageColor(image, out thisR, out thisG, out thisB);
+                candidates = selectedTiles;
+            }
 
-                if(thisR < otherR && thisG < otherG && thisB < otherB && !this.deselectedImages.Contains(image))
+            
+            if (useOncePerCycle)
+            {
+                var unusedCandidates = candidates.Where(t => !t.IsUsedInCurrentCycle).ToList();
+
+                if (unusedCandidates.Count == 0)
                 {
-                    closestImage = image;
+                    
+                    if (selectedTiles.All(t => t.IsUsedInCurrentCycle))
+                    {
+                        this.ResetUsage();
+                    }
+
+                    unusedCandidates = candidates;
+                }
+
+                candidates = unusedCandidates;
+            }
+
+            PaletteTileItem closestTile = candidates[0];
+            int minDistanceSquared = int.MaxValue;
+
+            foreach (var tile in candidates)
+            {
+                int diffR = tile.AverageR - otherR;
+                int diffG = tile.AverageG - otherG;
+                int diffB = tile.AverageB - otherB;
+                int distanceSquared = (diffR * diffR) + (diffG * diffG) + (diffB * diffB);
+
+                if (distanceSquared < minDistanceSquared)
+                {
+                    minDistanceSquared = distanceSquared;
+                    closestTile = tile;
                 }
             }
-            return closestImage;
+
+            if (useOncePerCycle)
+            {
+                closestTile.IsUsedInCurrentCycle = true;
+            }
+
+            return closestTile;
         }
     }
 }

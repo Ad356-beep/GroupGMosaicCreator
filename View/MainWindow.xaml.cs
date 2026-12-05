@@ -76,7 +76,9 @@ public partial class MainWindow : Window
         }
         else if (this.conversionTypeBox.SelectedIndex == 1)
         {
-            this.controller.GenerateImageMosaic();
+            bool useEveryImage = this.useEveryImageCheckBox.IsChecked == true;
+            bool preventAdjacent = this.preventAdjacentCheckBox.IsChecked == true;
+            this.controller.GenerateImageMosaic(useEveryImage, preventAdjacent);
         }
 
         this.colorMosaic = this.controller.Output.Image;
@@ -296,16 +298,13 @@ public partial class MainWindow : Window
 
     private void viewPalletButton_Click(object sender, RoutedEventArgs e)
     {
-        
-        var viewer = new ImagePalletWindow(
+        var palletWindow = new ImagePalletWindow(
             this.controller.Pallet.Pallet,
-            onRemoveImage: img => this.controller.Pallet.RemoveImage(img),
-            isImageSelected: img => this.controller.Pallet.IsSelected(img),
-            onSelectionChanged: (img, isSelected) => this.controller.Pallet.SetSelected(img, isSelected))
+            tileToRemove => this.controller.Pallet.RemoveImage(tileToRemove))
         {
             Owner = this
         };
-        viewer.ShowDialog();
+        palletWindow.ShowDialog();
     }
 
     private void UploadSingleImage_Click(object sender, RoutedEventArgs e)
@@ -320,12 +319,17 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() == true)
         {
             BitmapImage newTile = ImageUtils.LoadImage(dialog.FileName);
-            this.controller.Pallet.Pallet.Add(newTile);
+            this.controller.Pallet.Pallet.Add(new PaletteTileItem(newTile));
         }
     }
 
     private void clearPalletButton_Click(object sender, RoutedEventArgs e)
     {
         this.controller.Pallet.Pallet.Clear();
+    }
+
+    private void useEveryImageCheckBox_Checked(object sender, RoutedEventArgs e)
+    {
+
     }
 }

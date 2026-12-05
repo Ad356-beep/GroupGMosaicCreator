@@ -144,7 +144,9 @@
         <Button x:Name="viewPalletButton" Grid.Column="1" Content="View Pallet" HorizontalAlignment="Left" Margin="136,307,0,0" VerticalAlignment="Top" Click="viewPalletButton_Click"/>
         <Button x:Name="UploadSingleImage" Grid.Column="1" Content="Upload One To Pallet" HorizontalAlignment="Left" Margin="112,236,0,0" VerticalAlignment="Top" Click="UploadSingleImage_Click"/>
         <Button x:Name="clearPalletButton" Grid.Column="1" Content="Clear pallet" HorizontalAlignment="Left" Margin="134,351,0,0" VerticalAlignment="Top" Click="clearPalletButton_Click"/>
-
+        <CheckBox x:Name="useEveryImageCheckBox" Content="Use Every Image" HorizontalAlignment="Left" Margin="434,475,0,0" VerticalAlignment="Top" Checked="useEveryImageCheckBox_Checked"/>
+        <CheckBox x:Name="preventAdjacentCheckBox" Content="Prevent Touching Duplicates"
+                  HorizontalAlignment="Left" Margin="434,495,0,0" VerticalAlignment="Top"/>
 
     </Grid>
 </Window>
