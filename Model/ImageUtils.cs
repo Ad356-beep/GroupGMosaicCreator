@@ -54,10 +54,7 @@ public static class ImageUtils
     /// <exception cref="ArgumentNullException">Thrown when the source is null.</exception>
     public static WriteableBitmap ToWriteableBitmap(BitmapSource source)
     {
-        if (source == null)
-        {
-            throw new ArgumentNullException(nameof(source));
-        }
+        if (source == null) throw new ArgumentNullException(nameof(source));
 
         // Force conversion to 32-bit BGRA so stride is always PixelWidth * 4
         if (source.Format != PixelFormats.Bgra32)
@@ -106,7 +103,7 @@ public static class ImageUtils
     }
 
     /// <summary>
-    /// Gets the average color.
+    ///     Gets the average color.
     /// </summary>
     /// <param name="bitmap">The bitmap.</param>
     /// <param name="r">The r.</param>

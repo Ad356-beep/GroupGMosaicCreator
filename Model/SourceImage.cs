@@ -7,6 +7,20 @@ namespace GroupGMosaicCreator.Model;
 /// </summary>
 public class SourceImage
 {
+    #region Constructors
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="SourceImage" /> class.
+    ///     <param name="fileName">The name of the file.</param>
+    /// </summary>
+    public SourceImage(string fileName)
+    {
+        Image = ImageUtils.LoadImage(fileName);
+        GridSize = 0;
+    }
+
+    #endregion
+
     #region Properties
 
     /// <summary>
@@ -24,20 +38,6 @@ public class SourceImage
     ///     The size of the grid.
     /// </value>
     public int GridSize { get; set; }
-
-    #endregion
-
-    #region Constructors
-
-    /// <summary>
-    ///     Initializes a new instance of the <see cref="SourceImage" /> class.
-    ///     <param name="fileName">The name of the file.</param>
-    /// </summary>
-    public SourceImage(string fileName)
-    {
-        this.Image = ImageUtils.LoadImage(fileName);
-        this.GridSize = 0;
-    }
 
     #endregion
 }

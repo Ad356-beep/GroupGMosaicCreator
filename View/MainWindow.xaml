@@ -17,17 +17,17 @@
                 VerticalAlignment="Top"
                 Margin="48,38,0,0">
 
-            <ScrollViewer x:Name="sourceScrollViewer"
+            <ScrollViewer x:Name="SourceScrollViewer"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto">
 
-                <Image x:Name="sourceImage"
+                <Image x:Name="SourceImage"
                        Width="318"
                        Height="198"
                        Stretch="Uniform">
 
                     <Image.LayoutTransform>
-                        <ScaleTransform x:Name="sourceScale"
+                        <ScaleTransform x:Name="SourceScale"
                                         ScaleX="1"
                                         ScaleY="1" />
                     </Image.LayoutTransform>
@@ -43,17 +43,17 @@
                 VerticalAlignment="Top"
                 Margin="444,38,0,0" Grid.ColumnSpan="2">
 
-            <ScrollViewer x:Name="outputScrollViewer"
+            <ScrollViewer x:Name="OutputScrollViewer"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto">
 
-                <Image x:Name="outputImage"
+                <Image x:Name="OutputImage"
                        Width="318"
                        Height="198"
                        Stretch="Uniform">
 
                     <Image.LayoutTransform>
-                        <ScaleTransform x:Name="outputScale"
+                        <ScaleTransform x:Name="OutputScale"
                                         ScaleX="1"
                                         ScaleY="1" />
                     </Image.LayoutTransform>
@@ -62,21 +62,21 @@
             </ScrollViewer>
         </Border>
 
-        <Button x:Name="openButton" Content="Open" HorizontalAlignment="Left" Margin="172,267,0,0"
+        <Button x:Name="OpenButton" Content="Open" HorizontalAlignment="Left" Margin="172,267,0,0"
                 VerticalAlignment="Top" Click="openButton_Click" />
-        <Button x:Name="saveButton" Content="Save" HorizontalAlignment="Left" Margin="587,262,0,0"
+        <Button x:Name="SaveButton" Content="Save" HorizontalAlignment="Left" Margin="587,262,0,0"
                 VerticalAlignment="Top" Click="saveButton_Click" />
-        <ComboBox x:Name="conversionTypeBox" HorizontalAlignment="Left" Margin="420,277,0,0" VerticalAlignment="Top"
+        <ComboBox x:Name="ConversionTypeBox" HorizontalAlignment="Left" Margin="420,277,0,0" VerticalAlignment="Top"
                   Width="120" SelectionChanged="conversionTypeBox_SelectionChanged" 
                   >
             <ComboBoxItem Content="Solid Block"/>
             <ComboBoxItem Content="Image mosaic"/>
         </ComboBox>
-        <TextBox x:Name="gridSizetxtBox" HorizontalAlignment="Left" Margin="420,304,0,0" TextWrapping="Wrap"
+        <TextBox x:Name="GridSizetxtBox" HorizontalAlignment="Left" Margin="420,304,0,0" TextWrapping="Wrap"
                  VerticalAlignment="Top" Width="120" TextChanged="gridSizetxtBox_TextChanged" />
-        <Button x:Name="submitPicture" Content="Submit" HorizontalAlignment="Left" Margin="459,327,0,0"
+        <Button x:Name="SubmitPicture" Content="Submit" HorizontalAlignment="Left" Margin="459,327,0,0"
                 VerticalAlignment="Top" RenderTransformOrigin="0.587,-0.133" Click="submitPicture_Click" />
-        <Label x:Name="pictureSettingslbl" Content="Picture Settings" HorizontalAlignment="Left" Margin="434,243,0,0"
+        <Label x:Name="PictureSettingslbl" Content="Picture Settings" HorizontalAlignment="Left" Margin="434,243,0,0"
                VerticalAlignment="Top" />
         <Label Content="Type of Mosaic" HorizontalAlignment="Left" Margin="245,275,0,0" VerticalAlignment="Top" />
         <Label Content="Grid size (must be a number)" HorizontalAlignment="Left" Margin="172,300,0,0"
@@ -87,7 +87,7 @@
                     VerticalAlignment="Top"
                     Margin="318,355,0,0">
 
-            <ComboBox x:Name="displayModeBox"
+            <ComboBox x:Name="DisplayModeBox"
                       Width="110"
                       SelectedIndex="0"
                       SelectionChanged="displayModeBox_SelectionChanged">
@@ -95,13 +95,13 @@
                 <ComboBoxItem Content="Zoom"/>
             </ComboBox>
 
-            <Button x:Name="zoomOutButton"
+            <Button x:Name="ZoomOutButton"
                     Content="Zoom Out (-)"
                     Width="100"
                     Margin="10,0,5,0"
                     Click="zoomOutButton_Click"/>
 
-            <Button x:Name="zoomInButton"
+            <Button x:Name="ZoomInButton"
                     Content="Zoom In (+)"
                     Width="100"
                     Click="zoomInButton_Click"/>
@@ -116,7 +116,7 @@
             <Label Content="Block Shape:"
                    VerticalAlignment="Center"/>
 
-            <ComboBox x:Name="blockShapeBox"
+            <ComboBox x:Name="BlockShapeBox"
                       Width="110"
                       SelectedIndex="0">
                 <ComboBoxItem Content="Square"/>
@@ -125,7 +125,7 @@
 
         </StackPanel>
 
-        <CheckBox x:Name="showGridCheckBox"
+        <CheckBox x:Name="ShowGridCheckBox"
                   Content="Show Grid"
                   HorizontalAlignment="Left"
                   VerticalAlignment="Top"
@@ -133,7 +133,7 @@
                   Checked="showGridCheckBox_Changed"
                   Unchecked="showGridCheckBox_Changed"/>
 
-        <CheckBox x:Name="blackAndWhiteCheckBox"
+        <CheckBox x:Name="BlackAndWhiteCheckBox"
                   Content="Black and White"
                   HorizontalAlignment="Left"
                   VerticalAlignment="Top"
@@ -141,11 +141,11 @@
                   Checked="blackAndWhiteCheckBox_Changed"
                   Unchecked="blackAndWhiteCheckBox_Changed"/>
         <Button x:Name="UploadImagePallet" Content="Upload Image Pallet" HorizontalAlignment="Left" Margin="112,267,0,0" VerticalAlignment="Top" Grid.Column="1" Click="UploadImagePallet_Click"/>
-        <Button x:Name="viewPalletButton" Grid.Column="1" Content="View Pallet" HorizontalAlignment="Left" Margin="136,307,0,0" VerticalAlignment="Top" Click="viewPalletButton_Click"/>
+        <Button x:Name="ViewPalletButton" Grid.Column="1" Content="View Pallet" HorizontalAlignment="Left" Margin="136,307,0,0" VerticalAlignment="Top" Click="viewPalletButton_Click"/>
         <Button x:Name="UploadSingleImage" Grid.Column="1" Content="Upload One To Pallet" HorizontalAlignment="Left" Margin="112,236,0,0" VerticalAlignment="Top" Click="UploadSingleImage_Click"/>
-        <Button x:Name="clearPalletButton" Grid.Column="1" Content="Clear pallet" HorizontalAlignment="Left" Margin="134,351,0,0" VerticalAlignment="Top" Click="clearPalletButton_Click"/>
-        <CheckBox x:Name="useEveryImageCheckBox" Content="Use Every Image" HorizontalAlignment="Left" Margin="434,475,0,0" VerticalAlignment="Top" Checked="useEveryImageCheckBox_Checked"/>
-        <CheckBox x:Name="preventAdjacentCheckBox" Content="Prevent Touching Duplicates"
+        <Button x:Name="ClearPalletButton" Grid.Column="1" Content="Clear pallet" HorizontalAlignment="Left" Margin="134,351,0,0" VerticalAlignment="Top" Click="clearPalletButton_Click"/>
+        <CheckBox x:Name="UseEveryImageCheckBox" Content="Use Every Image" HorizontalAlignment="Left" Margin="434,475,0,0" VerticalAlignment="Top" Checked="useEveryImageCheckBox_Checked"/>
+        <CheckBox x:Name="PreventAdjacentCheckBox" Content="Prevent Touching Duplicates"
                   HorizontalAlignment="Left" Margin="434,495,0,0" VerticalAlignment="Top"/>
 
     </Grid>

@@ -12,7 +12,27 @@ public class PaletteTileItem : INotifyPropertyChanged
 {
     #region Fields
 
-    private bool isSelected;
+    private bool _isSelected;
+
+    #endregion
+
+    #region Constructors
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="PaletteTileItem" /> class.
+    /// </summary>
+    /// <param name="image">The image.</param>
+    /// <param name="isSelected">if set to <c>true</c> [is selected].</param>
+    public PaletteTileItem(BitmapImage image, bool isSelected = true)
+    {
+        Image = image;
+        this._isSelected = isSelected;
+
+        ImageUtils.GetAverageColor(image, out var r, out var g, out var b);
+        AverageR = r;
+        AverageG = g;
+        AverageB = b;
+    }
 
     #endregion
 
@@ -66,35 +86,15 @@ public class PaletteTileItem : INotifyPropertyChanged
     /// </value>
     public bool IsSelected
     {
-        get => this.isSelected;
+        get => _isSelected;
         set
         {
-            if (this.isSelected != value)
+            if (_isSelected != value)
             {
-                this.isSelected = value;
-                this.OnPropertyChanged();
+                _isSelected = value;
+                OnPropertyChanged();
             }
         }
-    }
-
-    #endregion
-
-    #region Constructors
-
-    /// <summary>
-    ///     Initializes a new instance of the <see cref="PaletteTileItem" /> class.
-    /// </summary>
-    /// <param name="image">The image.</param>
-    /// <param name="isSelected">if set to <c>true</c> [is selected].</param>
-    public PaletteTileItem(BitmapImage image, bool isSelected = true)
-    {
-        this.Image = image;
-        this.isSelected = isSelected;
-
-        ImageUtils.GetAverageColor(image, out var r, out var g, out var b);
-        this.AverageR = r;
-        this.AverageG = g;
-        this.AverageB = b;
     }
 
     #endregion
@@ -112,7 +112,7 @@ public class PaletteTileItem : INotifyPropertyChanged
     /// <param name="propertyName">Name of the property.</param>
     public void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
-        this.PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
     #endregion

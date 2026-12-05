@@ -14,8 +14,8 @@ public partial class ImagePalletWindow
 {
     #region Fields
 
-    private readonly ObservableCollection<PaletteTileItem> displayItems;
-    private readonly Action<PaletteTileItem>? onRemoveImage;
+    private readonly ObservableCollection<PaletteTileItem> _displayItems;
+    private readonly Action<PaletteTileItem>? _onRemoveImage;
 
     #endregion
 
@@ -31,10 +31,10 @@ public partial class ImagePalletWindow
         Action<PaletteTileItem>? onRemoveImage = null)
     {
         this.InitializeComponent();
-        this.onRemoveImage = onRemoveImage;
+        this._onRemoveImage = onRemoveImage;
 
-        this.displayItems = new ObservableCollection<PaletteTileItem>(tiles);
-        this.ImageListView.ItemsSource = this.displayItems;
+        this._displayItems = new ObservableCollection<PaletteTileItem>(tiles);
+        this.ImageListView.ItemsSource = this._displayItems;
     }
 
     #endregion
@@ -45,14 +45,14 @@ public partial class ImagePalletWindow
     {
         if (sender is Button { Tag: PaletteTileItem itemToRemove })
         {
-            this.onRemoveImage?.Invoke(itemToRemove);
-            this.displayItems.Remove(itemToRemove);
+            this._onRemoveImage?.Invoke(itemToRemove);
+            this._displayItems.Remove(itemToRemove);
         }
     }
 
     private void SelectAll_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var item in this.displayItems)
+        foreach (var item in this._displayItems)
         {
             item.IsSelected = true;
         }
@@ -60,7 +60,7 @@ public partial class ImagePalletWindow
 
     private void DeselectAll_Click(object sender, RoutedEventArgs e)
     {
-        foreach (var item in this.displayItems)
+        foreach (var item in this._displayItems)
         {
             item.IsSelected = false;
         }

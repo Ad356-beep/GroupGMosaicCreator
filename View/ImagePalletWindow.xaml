@@ -3,7 +3,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:GroupGMosaicCreator.View"
         mc:Ignorable="d"
         Title="Manage Image Palette" Height="480" Width="680"
         WindowStartupLocation="CenterOwner">
@@ -30,7 +29,7 @@
                     <Border BorderBrush="#CCCCCC" BorderThickness="1" Margin="5" Padding="2">
                         <Grid Width="100" Height="100">
                            
-                            <Image Source="{Binding Image}" Stretch="UniformToFill">
+                            <Image Source="{Binding Image}" Stretch="UniformToFill" d:DataContext="{d:DesignData }">
                                 <Image.Style>
                                     <Style TargetType="Image">
                                         <Setter Property="Opacity" Value="1.0"/>
@@ -49,7 +48,7 @@
                                       VerticalAlignment="Top"
                                       Margin="4"
                                       Background="White"
-                                      ToolTip="Include in mosaic">
+                                      ToolTip="Include in mosaic" d:DataContext="{d:DesignData }">
                                 <CheckBox.LayoutTransform>
                                     <ScaleTransform ScaleX="1.2" ScaleY="1.2"/>
                                 </CheckBox.LayoutTransform>

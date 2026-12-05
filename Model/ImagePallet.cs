@@ -4,7 +4,7 @@ using System.Windows.Media.Imaging;
 namespace GroupGMosaicCreator.Model;
 
 /// <summary>
-/// Manages the image pallet used to generate mosaics.
+///     Manages the image pallet used to generate mosaics.
 /// </summary>
 public class ImagePallet
 {
@@ -14,61 +14,59 @@ public class ImagePallet
 
     #endregion
 
+    #region Constructors
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="ImagePallet" /> class.
+    /// </summary>
+    public ImagePallet()
+    {
+        Pallet = new List<PaletteTileItem>();
+        Size = 50;
+    }
+
+    #endregion
+
     #region Properties
 
     /// <summary>
-    /// Gets or sets the pallet.
+    ///     Gets or sets the pallet.
     /// </summary>
     /// <value>
-    /// The pallet.
+    ///     The pallet.
     /// </value>
     public IList<PaletteTileItem> Pallet { get; set; }
 
     /// <summary>
-    /// Gets the size.
+    ///     Gets the size.
     /// </summary>
     /// <value>
-    /// The size.
+    ///     The size.
     /// </value>
     public int Size { get; }
-
-    #endregion
-
-    #region Constructors
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="ImagePallet"/> class.
-    /// </summary>
-    public ImagePallet()
-    {
-        this.Pallet = new List<PaletteTileItem>();
-        this.Size = 50;
-    }
 
     #endregion
 
     #region Methods
 
     /// <summary>
-    /// Counts this instance.
+    ///     Counts this instance.
     /// </summary>
     /// <returns>The number of items in the pallet</returns>
     public int Count()
     {
-        return this.Pallet.Count;
+        return Pallet.Count;
     }
 
     /// <summary>
-    /// Loads the images from folder.
+    ///     Loads the images from folder.
     /// </summary>
     /// <param name="folderPath">The folder path.</param>
     /// <exception cref="System.IO.DirectoryNotFoundException">The directory '{folderPath}' does not exist.</exception>
     public void LoadImagesFromFolder(string folderPath)
     {
         if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
-        {
             throw new DirectoryNotFoundException($"The directory '{folderPath}' does not exist.");
-        }
 
         var imageFiles = Directory.EnumerateFiles(folderPath)
             .Where(file => AllowedExtensions.Contains(Path.GetExtension(file).ToLowerInvariant()));
@@ -76,12 +74,12 @@ public class ImagePallet
         foreach (var file in imageFiles)
         {
             var bitmap = ImageUtils.LoadImage(file);
-            this.Pallet.Add(new PaletteTileItem(bitmap));
+            Pallet.Add(new PaletteTileItem(bitmap));
         }
     }
-    
+
     /// <summary>
-    /// Adds an image from a file.
+    ///     Adds an image from a file.
     /// </summary>
     /// <param name="filePath">The file path.</param>
     public void AddImageFromFile(string filePath)
@@ -93,38 +91,35 @@ public class ImagePallet
         bitmap.EndInit();
         bitmap.Freeze();
 
-        this.Pallet.Add(new PaletteTileItem(bitmap));
+        Pallet.Add(new PaletteTileItem(bitmap));
     }
 
     /// <summary>
-    /// Removes the image.
+    ///     Removes the image.
     /// </summary>
     /// <param name="tile">The tile.</param>
     public void RemoveImage(PaletteTileItem tile)
     {
-        this.Pallet.Remove(tile);
+        Pallet.Remove(tile);
     }
 
     /// <summary>
-    /// Clears this instance.
+    ///     Clears this instance.
     /// </summary>
     public void Clear()
     {
-        this.Pallet.Clear();
+        Pallet.Clear();
     }
 
     /// <summary>
-    /// Resets the usage.
+    ///     Resets the usage.
     /// </summary>
     public void ResetUsage()
     {
-        foreach (var tile in this.Pallet)
-        {
-            tile.IsUsedInCurrentCycle = false;
-        }
+        foreach (var tile in Pallet) tile.IsUsedInCurrentCycle = false;
     }
 
-    
+
     /// <summary>
     ///     Gets the selected tile closest in color, and adjacent exclusions.
     /// </summary>
@@ -135,12 +130,10 @@ public class ImagePallet
         bool useOncePerCycle = false,
         IEnumerable<PaletteTileItem>? excludedNeighbors = null)
     {
-        var selectedTiles = this.Pallet.Where(t => t.IsSelected).ToList();
+        var selectedTiles = Pallet.Where(t => t.IsSelected).ToList();
 
         if (selectedTiles.Count == 0)
-        {
             throw new InvalidOperationException("No selected images available in the pallet.");
-        }
 
         var excludedSet = excludedNeighbors != null
             ? new HashSet<PaletteTileItem>(excludedNeighbors)
@@ -148,10 +141,7 @@ public class ImagePallet
 
         var candidates = selectedTiles.Where(t => !excludedSet.Contains(t)).ToList();
 
-        if (candidates.Count == 0)
-        {
-            candidates = selectedTiles;
-        }
+        if (candidates.Count == 0) candidates = selectedTiles;
 
         if (useOncePerCycle)
         {
@@ -159,10 +149,7 @@ public class ImagePallet
 
             if (unusedCandidates.Count == 0)
             {
-                if (selectedTiles.All(t => t.IsUsedInCurrentCycle))
-                {
-                    this.ResetUsage();
-                }
+                if (selectedTiles.All(t => t.IsUsedInCurrentCycle)) ResetUsage();
 
                 unusedCandidates = candidates;
             }
@@ -187,10 +174,7 @@ public class ImagePallet
             }
         }
 
-        if (useOncePerCycle)
-        {
-            closestTile.IsUsedInCurrentCycle = true;
-        }
+        if (useOncePerCycle) closestTile.IsUsedInCurrentCycle = true;
 
         return closestTile;
     }

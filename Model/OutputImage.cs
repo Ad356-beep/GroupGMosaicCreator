@@ -7,6 +7,20 @@ namespace GroupGMosaicCreator.Model;
 /// </summary>
 public class OutputImage
 {
+    #region Constructors
+
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="OutputImage" /> class.
+    /// </summary>
+    /// <param name="image">The image.</param>
+    public OutputImage(BitmapSource? image)
+    {
+        Image = image;
+        GridSize = 0;
+    }
+
+    #endregion
+
     #region Properties
 
     /// <summary>
@@ -24,20 +38,6 @@ public class OutputImage
     ///     The size of the grid.
     /// </value>
     public int GridSize { get; set; }
-
-    #endregion
-
-    #region Constructors
-
-    /// <summary>
-    ///     Initializes a new instance of the <see cref="OutputImage" /> class.
-    /// </summary>
-    /// <param name="image">The image.</param>
-    public OutputImage(BitmapSource? image)
-    {
-        this.Image = image;
-        this.GridSize = 0;
-    }
 
     #endregion
 }
