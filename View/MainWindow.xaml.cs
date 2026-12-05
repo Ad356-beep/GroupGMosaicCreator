@@ -11,79 +11,90 @@ namespace GroupGMosaicCreator.View;
 /// <summary>
 ///     Interaction logic for MainWindow.xaml
 /// </summary>
-public partial class MainWindow : Window
+public partial class MainWindow
 {
+    #region Fields
+
     private double zoomLevel = 1.0;
     private BitmapSource? colorMosaic;
-    private readonly MosaicController controller = new MosaicController();
+    private readonly MosaicController? controller = new();
+
+    #endregion
+
+    #region Constructors
 
     /// <summary>
     ///     Initializes a new instance of the <see cref="MainWindow" /> class.
     /// </summary>
     public MainWindow()
     {
-        InitializeComponent();
-        
-
+        this.InitializeComponent();
     }
+
+    #endregion
+
+    #region Methods
 
     private void openButton_Click(object sender, RoutedEventArgs e)
     {
-        var imageFile = selectSourceImageFile();
+        var imageFile = this.selectSourceImageFile();
         if (imageFile != null)
         {
-            this.controller.LoadSourceImage(imageFile);
-            this.sourceImage.Source = controller.Source.Image;
+            this.controller?.LoadSourceImage(imageFile);
+            this.sourceImage.Source = this.controller?.Source?.Image;
             this.colorMosaic = null;
             this.outputImage.Source = null;
-            this.UpdateSourceGrid();
+            this.updateSourceGrid();
         }
     }
 
     private void saveButton_Click(object sender, RoutedEventArgs e)
     {
-        if (controller?.Output.Image == null)
+        if (this.controller?.Output?.Image == null)
         {
             MessageBox.Show("Please generate a mosaic before saving.");
             return;
         }
 
-        var filename = selectSaveImageFilename();
+        var filename = this.selectSaveImageFilename();
 
-        if (filename != null) ImageUtils.SaveImage(controller.Output.Image, filename);
+        if (filename != null)
+        {
+            ImageUtils.SaveImage(this.controller.Output.Image, filename);
+        }
     }
 
     private void submitPicture_Click(object sender, RoutedEventArgs e)
     {
-        if (controller == null)
+        if (this.controller == null)
         {
             MessageBox.Show("Please open an image first.");
             return;
         }
 
-        if (!int.TryParse(gridSizetxtBox.Text, out var gridSize)
+        if (!int.TryParse(this.gridSizetxtBox.Text, out var gridSize)
             || gridSize <= 0)
         {
             MessageBox.Show("Please enter a valid grid size greater than zero.");
             return;
         }
 
-        controller.GridSize = gridSize;
-        var useTriangles = blockShapeBox.SelectedIndex == 1;
-        if(this.conversionTypeBox.SelectedIndex == 0)
+        this.controller.GridSize = gridSize;
+        var useTriangles = this.blockShapeBox.SelectedIndex == 1;
+        if (this.conversionTypeBox.SelectedIndex == 0)
         {
             this.controller.GenerateSolidMosaic(useTriangles);
         }
         else if (this.conversionTypeBox.SelectedIndex == 1)
         {
-            bool useEveryImage = this.useEveryImageCheckBox.IsChecked == true;
-            bool preventAdjacent = this.preventAdjacentCheckBox.IsChecked == true;
+            var useEveryImage = this.useEveryImageCheckBox.IsChecked == true;
+            var preventAdjacent = this.preventAdjacentCheckBox.IsChecked == true;
             this.controller.GenerateImageMosaic(useEveryImage, preventAdjacent);
         }
 
-        this.colorMosaic = this.controller.Output.Image;
+        this.colorMosaic = this.controller?.Output?.Image;
 
-        this.ApplyBlackAndWhite();
+        this.applyBlackAndWhite();
     }
 
     private string? selectSourceImageFile()
@@ -98,7 +109,10 @@ public partial class MainWindow : Window
 
         var result = openFileDialog.ShowDialog();
 
-        if (result == true) return openFileDialog.FileName;
+        if (result == true)
+        {
+            return openFileDialog.FileName;
+        }
 
         return null;
     }
@@ -117,69 +131,85 @@ public partial class MainWindow : Window
 
         var result = saveFileDialog.ShowDialog();
 
-        if (result == true) return saveFileDialog.FileName;
+        if (result == true)
+        {
+            return saveFileDialog.FileName;
+        }
 
         return null;
     }
 
     private void zoomInButton_Click(object sender, RoutedEventArgs e)
     {
-        zoomLevel = Math.Min(zoomLevel + 0.25, 4.0);
-        ApplyZoom();
+        this.zoomLevel = Math.Min(this.zoomLevel + 0.25, 4.0);
+        this.applyZoom();
     }
 
     private void zoomOutButton_Click(object sender, RoutedEventArgs e)
     {
-        zoomLevel = Math.Max(zoomLevel - 0.25, 0.25);
-        ApplyZoom();
+        this.zoomLevel = Math.Max(this.zoomLevel - 0.25, 0.25);
+        this.applyZoom();
     }
 
     private void displayModeBox_SelectionChanged(
         object sender, SelectionChangedEventArgs e)
     {
-        if (sourceScale == null ||
-            outputScale == null ||
-            zoomInButton == null ||
-            zoomOutButton == null)
+        if (this.sourceScale == null ||
+            this.outputScale == null ||
+            this.zoomInButton == null ||
+            this.zoomOutButton == null)
+        {
             return;
-        var zoomMode = displayModeBox.SelectedIndex == 1;
+        }
 
-        zoomInButton.IsEnabled = zoomMode;
-        zoomOutButton.IsEnabled = zoomMode;
+        var zoomMode = this.displayModeBox.SelectedIndex == 1;
 
-        if (!zoomMode) zoomLevel = 1.0;
+        this.zoomInButton.IsEnabled = zoomMode;
+        this.zoomOutButton.IsEnabled = zoomMode;
 
-        ApplyZoom();
+        if (!zoomMode)
+        {
+            this.zoomLevel = 1.0;
+        }
+
+        this.applyZoom();
     }
 
-    private void ApplyZoom()
+    private void applyZoom()
     {
-        sourceScale.ScaleX = zoomLevel;
-        sourceScale.ScaleY = zoomLevel;
+        this.sourceScale.ScaleX = this.zoomLevel;
+        this.sourceScale.ScaleY = this.zoomLevel;
 
-        outputScale.ScaleX = zoomLevel;
-        outputScale.ScaleY = zoomLevel;
+        this.outputScale.ScaleX = this.zoomLevel;
+        this.outputScale.ScaleY = this.zoomLevel;
     }
 
-    private void UpdateSourceGrid()
+    private void updateSourceGrid()
     {
-        if (controller.Source?.Image == null ||
-            sourceImage == null)
+        if (this.controller?.Source?.Image == null ||
+            this.sourceImage == null)
+        {
             return;
+        }
 
-        var original = controller.Source.Image;
+        var original = this.controller?.Source?.Image;
 
-        if (showGridCheckBox?.IsChecked != true ||
-            !int.TryParse(gridSizetxtBox.Text, out var blockSize) ||
+        if (this.showGridCheckBox?.IsChecked != true ||
+            !int.TryParse(this.gridSizetxtBox.Text, out var blockSize) ||
             blockSize <= 0)
         {
-            sourceImage.Source = original;
+            this.sourceImage.Source = original;
+            return;
+        }
+
+        if (original == null)
+        {
             return;
         }
 
         var width = original.PixelWidth;
         var height = original.PixelHeight;
-        var useTriangles = blockShapeBox.SelectedIndex == 1;
+        var useTriangles = this.blockShapeBox.SelectedIndex == 1;
 
         var visual = new DrawingVisual();
 
@@ -194,26 +224,36 @@ public partial class MainWindow : Window
 
             // Vertical grid lines
             for (var x = blockSize; x < width; x += blockSize)
+            {
                 dc.DrawLine(
                     gridPen,
                     new Point(x, 0),
                     new Point(x, height));
+            }
 
             // Horizontal grid lines
             for (var y = blockSize; y < height; y += blockSize)
+            {
                 dc.DrawLine(
                     gridPen,
                     new Point(0, y),
                     new Point(width, y));
+            }
 
             // Diagonal lines for triangle mosaics
             if (useTriangles)
+            {
                 for (var y = 0; y < height; y += blockSize)
-                for (var x = 0; x < width; x += blockSize)
-                    dc.DrawLine(
-                        gridPen,
-                        new Point(x, y + blockSize),
-                        new Point(x + blockSize, y));
+                {
+                    for (var x = 0; x < width; x += blockSize)
+                    {
+                        dc.DrawLine(
+                            gridPen,
+                            new Point(x, y + blockSize),
+                            new Point(x + blockSize, y));
+                    }
+                }
+            }
 
             dc.Pop();
         }
@@ -231,33 +271,26 @@ public partial class MainWindow : Window
         this.sourceImage.Source = gridBitmap;
     }
 
-
     private void showGridCheckBox_Changed(
         object sender, RoutedEventArgs e)
     {
-        UpdateSourceGrid();
+        this.updateSourceGrid();
     }
 
     private void gridSizetxtBox_TextChanged(
         object sender, TextChangedEventArgs e)
     {
-        UpdateSourceGrid();
+        this.updateSourceGrid();
     }
 
-    private void blockShapeBox_SelectionChanged(
-        object sender, SelectionChangedEventArgs e)
+    private void applyBlackAndWhite()
     {
-        UpdateSourceGrid();
-    }
-
-    private void ApplyBlackAndWhite()
-    {
-        if (this.colorMosaic == null || this.controller == null)
+        if (this.colorMosaic == null)
         {
             return;
         }
 
-        BitmapSource displayedMosaic = this.colorMosaic;
+        var displayedMosaic = this.colorMosaic;
 
         if (this.blackAndWhiteCheckBox.IsChecked == true)
         {
@@ -269,12 +302,13 @@ public partial class MainWindow : Window
         }
 
         this.outputImage.Source = displayedMosaic;
-        this.controller.Output.Image = displayedMosaic;
+        this.controller?.Output?.Image = displayedMosaic;
     }
+
     private void blackAndWhiteCheckBox_Changed(
         object sender, RoutedEventArgs e)
     {
-        this.ApplyBlackAndWhite();
+        this.applyBlackAndWhite();
     }
 
     private void UploadImagePallet_Click(object sender, RoutedEventArgs e)
@@ -284,23 +318,27 @@ public partial class MainWindow : Window
             Title = "Select Image Folder"
         };
 
-        if (folderDialog.ShowDialog() == true && this.controller != null)
+        if (folderDialog.ShowDialog() == true)
         {
-            this.controller.Pallet.LoadImagesFromFolder(folderDialog.FolderName);
-            MessageBox.Show($"Successfully loaded {this.controller.Pallet.Count()} images.");
+            this.controller?.Pallet?.LoadImagesFromFolder(folderDialog.FolderName);
+            MessageBox.Show($"Successfully loaded {this.controller?.Pallet?.Count()} images.");
         }
     }
 
     private void conversionTypeBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-
     }
 
     private void viewPalletButton_Click(object sender, RoutedEventArgs e)
     {
+        if (this.controller?.Pallet == null)
+        {
+            return;
+        }
+
         var palletWindow = new ImagePalletWindow(
             this.controller.Pallet.Pallet,
-            tileToRemove => this.controller.Pallet.RemoveImage(tileToRemove))
+            tileToRemove => this.controller?.Pallet?.RemoveImage(tileToRemove))
         {
             Owner = this
         };
@@ -318,18 +356,19 @@ public partial class MainWindow : Window
 
         if (dialog.ShowDialog() == true)
         {
-            BitmapImage newTile = ImageUtils.LoadImage(dialog.FileName);
-            this.controller.Pallet.Pallet.Add(new PaletteTileItem(newTile));
+            var newTile = ImageUtils.LoadImage(dialog.FileName);
+            this.controller?.Pallet?.Pallet.Add(new PaletteTileItem(newTile));
         }
     }
 
     private void clearPalletButton_Click(object sender, RoutedEventArgs e)
     {
-        this.controller.Pallet.Pallet.Clear();
+        this.controller?.Pallet?.Pallet.Clear();
     }
 
     private void useEveryImageCheckBox_Checked(object sender, RoutedEventArgs e)
     {
-
     }
+
+    #endregion
 }

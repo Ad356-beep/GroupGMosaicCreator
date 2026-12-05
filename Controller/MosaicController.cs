@@ -1,5 +1,4 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using GroupGMosaicCreator.Model;
@@ -11,42 +10,87 @@ namespace GroupGMosaicCreator.Controller;
 /// </summary>
 public class MosaicController
 {
-    public MosaicController()
-    {
-        Output = new OutputImage(null);
-        Pallet = new ImagePallet();
-    }
+    #region Properties
 
-    public void LoadSourceImage(string imageFile)
-    {
-        var currentGridSize = GridSize;
-        Source = new SourceImage(imageFile);
-        GridSize = currentGridSize;
-    }
-
+    /// <summary>
+    /// Gets or sets the source.
+    /// </summary>
+    /// <value>
+    /// The source.
+    /// </value>
     public SourceImage? Source { get; set; }
 
-    public OutputImage Output { get; set; }
+    /// <summary>
+    /// Gets or sets the output.
+    /// </summary>
+    /// <value>
+    /// The output.
+    /// </value>
+    public OutputImage? Output { get; set; }
 
-    public ImagePallet Pallet { get; }
+    /// <summary>
+    /// Gets the pallet.
+    /// </summary>
+    /// <value>
+    /// The pallet.
+    /// </value>
+    public ImagePallet? Pallet { get; }
 
+    /// <summary>
+    /// Gets or sets the size of the grid.
+    /// </summary>
+    /// <value>
+    /// The size of the grid.
+    /// </value>
     public int GridSize
     {
-        get => Source?.GridSize ?? Output.GridSize;
+        get => this.Source?.GridSize ?? this.Output?.GridSize ?? 0;
         set
         {
-            Source.GridSize = value;
-            Output.GridSize = value;
+            this.Source?.GridSize = value;
+            this.Output?.GridSize = value;
         }
     }
 
+    #endregion
+
+    #region Constructors
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MosaicController"/> class.
+    /// </summary>
+    public MosaicController()
+    {
+        this.Output = new OutputImage(null);
+        this.Pallet = new ImagePallet();
+    }
+
+    #endregion
+
+    #region Methods
+
+    /// <summary>
+    /// Loads the source image.
+    /// </summary>
+    /// <param name="imageFile">The image file.</param>
+    public void LoadSourceImage(string imageFile)
+    {
+        var currentGridSize = this.GridSize;
+        this.Source = new SourceImage(imageFile);
+        this.GridSize = currentGridSize;
+    }
+
+    /// <summary>
+    /// Generates the solid mosaic.
+    /// </summary>
+    /// <param name="useTriangles">if set to <c>true</c> [use triangles].</param>
     public void GenerateSolidMosaic(bool useTriangles)
     {
-        ValidateGenerationState();
+        this.validateGenerationState();
 
-        var bitmap = GetSourcePixelData(out var width, out var height, out var stride, out var sourcePixels);
+        var bitmap = this.getSourcePixelData(out var width, out var height, out var stride, out var sourcePixels);
         var outputPixels = new byte[sourcePixels.Length];
-        var blockSize = GridSize;
+        var blockSize = this.GridSize;
 
         for (var y = 0; y < height; y += blockSize)
         {
@@ -55,7 +99,7 @@ public class MosaicController
                 var blockWidth = Math.Min(blockSize, width - x);
                 var blockHeight = Math.Min(blockSize, height - y);
 
-                var (avgColors, _) = CalculateBlockAverageColors(
+                var (avgColors, _) = this.calculateBlockAverageColors(
                     sourcePixels, stride, x, y, blockWidth, blockHeight, useTriangles);
 
                 for (var pixelY = y; pixelY < y + blockHeight; pixelY++)
@@ -63,7 +107,7 @@ public class MosaicController
                     for (var pixelX = x; pixelX < x + blockWidth; pixelX++)
                     {
                         var index = pixelY * stride + pixelX * 4;
-                        var region = GetSubBlockIndex(pixelX - x, pixelY - y, blockSize, useTriangles);
+                        var region = getSubBlockIndex(pixelX - x, pixelY - y, blockSize, useTriangles);
 
                         outputPixels[index] = avgColors[region].B;
                         outputPixels[index + 1] = avgColors[region].G;
@@ -74,7 +118,7 @@ public class MosaicController
             }
         }
 
-        Output.Image = BitmapSource.Create(
+        this.Output?.Image = BitmapSource.Create(
             width,
             height,
             bitmap.DpiX,
@@ -88,20 +132,29 @@ public class MosaicController
     /// <summary>
     ///     Generates the image mosaic from the source image using the image pallet.
     /// </summary>
+    /// <param name="useOncePerCycle">if set to <c>true</c> [use once per cycle].</param>
+    /// <param name="preventAdjacentDuplicates">if set to <c>true</c> [prevent adjacent duplicates].</param>
     public void GenerateImageMosaic(bool useOncePerCycle = false, bool preventAdjacentDuplicates = false)
     {
-        ValidateGenerationState();
+        this.validateGenerationState();
 
-        if (Pallet == null || Pallet.Count() == 0)
+        if (this.Pallet == null || this.Pallet.Count() == 0)
+        {
             return;
+        }
 
-        Pallet.ResetUsage();
+        if (this.Source == null)
+        {
+            return;
+        }
 
-        GetSourcePixelData(out var width, out var height, out var stride, out var sourcePixels);
-        var blockSize = GridSize;
+        this.Pallet.ResetUsage();
 
-        int cols = (int)Math.Ceiling((double)width / blockSize);
-        int rows = (int)Math.Ceiling((double)height / blockSize);
+        this.getSourcePixelData(out var width, out var height, out var stride, out var sourcePixels);
+        var blockSize = this.GridSize;
+
+        var cols = (int)Math.Ceiling((double)width / blockSize);
+        var rows = (int)Math.Ceiling((double)height / blockSize);
         var placedTiles = new PaletteTileItem?[cols, rows];
 
         var brushCache = new Dictionary<PaletteTileItem, ImageBrush>();
@@ -109,34 +162,41 @@ public class MosaicController
 
         using (var context = drawingVisual.RenderOpen())
         {
-            for (int row = 0; row < rows; row++)
+            for (var row = 0; row < rows; row++)
             {
-                int y = row * blockSize;
-                int blockHeight = Math.Min(blockSize, height - y);
+                var y = row * blockSize;
+                var blockHeight = Math.Min(blockSize, height - y);
 
-                for (int col = 0; col < cols; col++)
+                for (var col = 0; col < cols; col++)
                 {
-                    int x = col * blockSize;
-                    int blockWidth = Math.Min(blockSize, width - x);
+                    var x = col * blockSize;
+                    var blockWidth = Math.Min(blockSize, width - x);
 
-                    var (avgColors, hasPixels) = CalculateBlockAverageColors(
-                        sourcePixels, stride, x, y, blockWidth, blockHeight, useTriangles: false);
+                    var (avgColors, hasPixels) = this.calculateBlockAverageColors(
+                        sourcePixels, stride, x, y, blockWidth, blockHeight, false);
 
                     if (!hasPixels[0])
+                    {
                         continue;
+                    }
 
                     List<PaletteTileItem>? neighbors = null;
                     if (preventAdjacentDuplicates)
                     {
                         neighbors = new List<PaletteTileItem>();
                         if (col > 0 && placedTiles[col - 1, row] != null)
-                            neighbors.Add(placedTiles[col - 1, row]!); // Left neighbor
+                        {
+                            neighbors.Add(placedTiles[col - 1, row]!);
+                        }
+
                         if (row > 0 && placedTiles[col, row - 1] != null)
-                            neighbors.Add(placedTiles[col, row - 1]!); // Top neighbor
+                        {
+                            neighbors.Add(placedTiles[col, row - 1]!);
+                        }
                     }
 
                     var avgColor = avgColors[0];
-                    PaletteTileItem bestTile = Pallet.MatchClosestImage(
+                    var bestTile = this.Pallet.MatchClosestImage(
                         avgColor.R,
                         avgColor.G,
                         avgColor.B,
@@ -162,28 +222,36 @@ public class MosaicController
         renderTarget.Render(drawingVisual);
         renderTarget.Freeze();
 
-        Output.Image = renderTarget;
+        this.Output?.Image = renderTarget;
     }
 
-
-    private void ValidateGenerationState()
+    private void validateGenerationState()
     {
-        if (Source?.Image == null)
-            throw new InvalidOperationException("No source image loaded.");
+        if (this.Source?.Image == null)
+        {
+            return;
+        }
 
-        if (GridSize <= 0)
+        if (this.GridSize <= 0)
+        {
             throw new ArgumentOutOfRangeException(
-                nameof(GridSize),
+                nameof(this.GridSize),
                 "Grid size must be greater than zero.");
+        }
     }
 
-    private WriteableBitmap GetSourcePixelData(
+    private WriteableBitmap getSourcePixelData(
         out int width,
         out int height,
         out int stride,
         out byte[] sourcePixels)
     {
-        var bitmap = ImageUtils.ToWriteableBitmap(Source.Image);
+        if (this.Source?.Image == null)
+        {
+            throw new InvalidOperationException("No source image loaded.");
+        }
+
+        var bitmap = ImageUtils.ToWriteableBitmap(this.Source.Image);
         width = bitmap.PixelWidth;
         height = bitmap.PixelHeight;
         stride = width * 4;
@@ -193,7 +261,7 @@ public class MosaicController
         return bitmap;
     }
 
-    private (Color[] AverageColors, bool[] HasPixels) CalculateBlockAverageColors(
+    private (Color[] AverageColors, bool[] HasPixels) calculateBlockAverageColors(
         byte[] sourcePixels,
         int stride,
         int startX,
@@ -212,7 +280,7 @@ public class MosaicController
             for (var pixelX = startX; pixelX < startX + blockWidth; pixelX++)
             {
                 var index = pixelY * stride + pixelX * 4;
-                var region = GetSubBlockIndex(pixelX - startX, pixelY - startY, GridSize, useTriangles);
+                var region = getSubBlockIndex(pixelX - startX, pixelY - startY, this.GridSize, useTriangles);
 
                 totalBlue[region] += sourcePixels[index];
                 totalGreen[region] += sourcePixels[index + 1];
@@ -227,7 +295,9 @@ public class MosaicController
         for (var i = 0; i < 2; i++)
         {
             if (pixelCounts[i] == 0)
+            {
                 continue;
+            }
 
             hasPixels[i] = true;
             averageColors[i] = Color.FromRgb(
@@ -239,13 +309,10 @@ public class MosaicController
         return (averageColors, hasPixels);
     }
 
-    private static int GetSubBlockIndex(int localX, int localY, int blockSize, bool useTriangles)
+    private static int getSubBlockIndex(int localX, int localY, int blockSize, bool useTriangles)
     {
         return useTriangles && localX + localY >= blockSize - 1 ? 1 : 0;
     }
 
-    
-
-
-    
+    #endregion
 }
